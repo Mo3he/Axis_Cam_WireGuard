@@ -5,8 +5,9 @@ links to its full release notes on GitHub.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 1.2.21 - 2026-11-29
 
+- Update to upstream v0.0.0-20261024220952-b3bc704ef0ee.
 - The private key never leaves the camera. `param.cgi` lists it as `******`,
   the settings API returns it blank with `PrivateKeySet`, and the settings page
   shows the camera's public key instead. Before, both returned the key in
