@@ -1,5 +1,5 @@
 PROGS     = wireguardconfig
-SRCS      = config_updater.c
+SRCS      = config_updater.c param_lines.c
 OBJS      = $(SRCS:.c=.o)
 STRIP    ?= strip
 PKGS = glib-2.0 gio-2.0 axparameter

@@ -7,6 +7,7 @@ FROM docker.io/golang:${GO_VERSION} AS gobuilder
 COPY acap3/app /opt/app/
 # Reuse the shared sources from the main app directory
 COPY app/config_updater.c /opt/app/config_updater.c
+COPY app/param_lines.c app/param_lines.h /opt/app/
 COPY app/html /opt/app/html/
 COPY app/wireguard /opt/app/wireguard/
 COPY LICENSE /opt/app/LICENSE
