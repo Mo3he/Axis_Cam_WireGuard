@@ -5,15 +5,12 @@ links to its full release notes on GitHub.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 1.2.21 - 2026-11-29
 
 - Settings can no longer hold a line break, whoever set it (settings page,
   API or `param.cgi`): the app removes it within 30 s. AXIS OS cannot read a
   line break back from a setting, so the next install or upgrade failed,
   AXIS OS removed the app, and installing it again could fail the same way.
-
-## 1.2.21 - 2026-11-29
-
 - Update to upstream v0.0.0-20261024220952-b3bc704ef0ee.
 - The private key never leaves the camera. `param.cgi` lists it as `******`,
   the settings API returns it blank with `PrivateKeySet`, and the settings page
