@@ -56,14 +56,18 @@ guint param_lines_repair(AXParameter *handle) {
             continue;
         if (ax_parameter_set(handle, name, clean, TRUE, &error)) {
             /* Never the value: it may be a password. */
-            syslog(LOG_WARNING,
-                   "removed a line break from setting %s: AXIS OS cannot keep one "
-                   "across an upgrade",
-                   name);
+            syslog(
+                LOG_WARNING,
+                "removed a line break from setting %s: AXIS OS cannot keep one "
+                "across an upgrade",
+                name);
             repaired++;
         } else {
-            syslog(LOG_WARNING, "cannot remove a line break from setting %s: %s", name,
-                   error ? error->message : "unknown error");
+            syslog(
+                LOG_WARNING,
+                "cannot remove a line break from setting %s: %s",
+                name,
+                error ? error->message : "unknown error");
             g_clear_error(&error);
         }
         g_free(clean);
