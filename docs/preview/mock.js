@@ -159,7 +159,7 @@
 
     if (url.origin !== window.location.origin) {
       if (url.hostname === "api.github.com" && /\/repos\/Mo3he\/Axis_Cam_(WireGuard|ZeroTier)\/releases\/latest$/.test(path)) {
-        return Promise.resolve(json({ tag_name: app === "wireguard" ? "v1.2.20" : "v1.16.15", assets: [] }));
+        return Promise.resolve(json({ tag_name: app === "wireguard" ? "v1.2.21" : "v1.16.18", assets: [] }));
       }
       window.__previewBlockedExternal.push(url.href);
       return Promise.resolve(response("External requests are disabled in this offline preview.", "text/plain", 451));
