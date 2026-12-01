@@ -12,7 +12,7 @@ application, enabling secure remote access without requiring any other equipment
 or network configuration. WireGuard achieves this in a secure, simple, and
 lightweight way.
 
-**[Visit the Homepage](https://mo3he.github.io/Axis_Cam_WireGuard/)**
+**[Visit the Homepage](https://axis.mohome.net/Axis_Cam_WireGuard/)**
 
 > **Disclaimer:** Independent, community-developed ACAP package. Not an official
 > Axis product and not affiliated with, endorsed by, or supported by Axis
