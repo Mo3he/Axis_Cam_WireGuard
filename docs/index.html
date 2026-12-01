@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WireGuard VPN Client for Axis Cameras</title>
-  <meta name="description" content="Connect an Axis camera to an existing WireGuard network and access camera services remotely, without root or a kernel VPN driver.">
-  <link rel="canonical" href="https://mo3he.github.io/Axis_Cam_WireGuard/">
+  <title>WireGuard VPN Client for Axis Devices</title>
+  <meta name="description" content="Connect an Axis device to an existing WireGuard network and access device services remotely, without root or a kernel VPN driver.">
+  <link rel="canonical" href="https://axis.mohome.net/Axis_Cam_WireGuard/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://mo3he.github.io/Axis_Cam_WireGuard/">
-  <meta property="og:title" content="WireGuard VPN Client for Axis Cameras">
-  <meta property="og:description" content="Connect an Axis camera to an existing WireGuard network and access camera services remotely, without root or a kernel VPN driver.">
+  <meta property="og:url" content="https://axis.mohome.net/Axis_Cam_WireGuard/">
+  <meta property="og:title" content="WireGuard VPN Client for Axis Devices">
+  <meta property="og:description" content="Connect an Axis device to an existing WireGuard network and access device services remotely, without root or a kernel VPN driver.">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="WireGuard VPN Client for Axis Cameras">
-  <meta name="twitter:description" content="Connect an Axis camera to an existing WireGuard network and access camera services remotely, without root or a kernel VPN driver.">
+  <meta name="twitter:title" content="WireGuard VPN Client for Axis Devices">
+  <meta name="twitter:description" content="Connect an Axis device to an existing WireGuard network and access device services remotely, without root or a kernel VPN driver.">
   <style>
     :root {
       --bg: #0f1117;
@@ -97,6 +97,31 @@
     .story .q::before { content: "\201C"; color: var(--accent); margin-right: 0.1rem; }
     .story .q::after { content: "\201D"; color: var(--accent); margin-left: 0.05rem; }
     .story p { color: var(--muted); font-size: 0.95rem; }
+    .hero-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 2rem; margin: -0.5rem auto 2rem; }
+    .hero-stats div { text-align: center; }
+    .hero-stats strong { display: block; font-size: 1.7rem; line-height: 1.1; color: var(--text); }
+    .hero-stats span { font-size: 0.85rem; color: var(--muted); }
+    .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .rule { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.7rem; }
+    .rule h3 { font-size: 1.1rem; line-height: 1.35; margin-bottom: 0.15rem; }
+    .rule-row { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.75rem; align-items: start; font-size: 0.93rem; }
+    .rule-row p, .rule-row ul { color: var(--muted); margin: 0; }
+    .rule-row ul { padding-left: 1.1rem; }
+    .rule-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; border-radius: 6px; padding: 0.2rem 0.3rem; margin-top: 0.1rem; }
+    .rule-tag.when { background: rgba(79, 143, 247, 0.14); color: var(--accent); }
+    .rule-tag.if { background: rgba(217, 130, 30, 0.15); color: #d9821e; }
+    .rule-tag.then { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+    .rule .rule-note { margin-top: auto; padding-top: 0.4rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); }
+    .more-link { text-align: center; margin-top: 1.75rem; font-weight: 600; }
+    .catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    .cat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .cat.wide { grid-column: 1 / -1; }
+    .cat-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 1.75rem; }
+    .cat h3 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+    .cat > p { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.9rem; }
+    .cat h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.45rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0; }
+    .chips li { font-size: 0.85rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem 0.7rem; }
     /* Flow diagram */
     .flow { display: grid; grid-template-columns: 1fr auto 1.15fr auto 1fr; align-items: stretch; gap: 0.75rem; }
     .flow-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
@@ -124,6 +149,8 @@
     .url { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--muted); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 0.25rem 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sample { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--amber); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 6px; padding: 0.15rem 0.5rem; white-space: nowrap; }
     .browser iframe { display: block; width: 100%; border: 0; background: #fff; }
+    .browser.bare { border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+    .browser.bare iframe { background: transparent; }
     .preview-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: 0.85rem; margin-top: 0.9rem; }
     /* Features */
     .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
@@ -187,37 +214,95 @@
       .dots { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    /* ---- hub style ---- */
+    :root { --bg:#0d121a; --surface:#161e2a; --surface-2:#1d2735; --border:#2f3b4b; --text:#eef2f9; --muted:#b0bccc; --accent:#8db6ff; --accent-hover:#b3ceff; --accent-soft:rgba(141,182,255,.12); --accent-line:rgba(141,182,255,.3); --radius:1rem; }
+    [data-theme="light"] { --bg:#f4f6fa; --surface:#fff; --surface-2:#eef1f6; --border:#d5dce6; --text:#152033; --muted:#4f5d70; --accent:#1553c7; --accent-hover:#0e3f9c; --accent-soft:rgba(21,83,199,.07); --accent-line:rgba(21,83,199,.22); }
+    body { font:100%/1.55 system-ui,sans-serif; }
+    a { text-underline-offset:.2em; }
+    .wrap { max-width:76rem; padding:0 clamp(1rem,4vw,3rem); }
+    .top { color:#fff; background:var(--hero); }
+    .top a { color:#fff; }
+    .top nav { max-width:none; padding:1.25rem 0; }
+    .top nav .crumb { font-weight:700; text-decoration:underline; }
+    .top nav .links a { color:#fff; text-decoration:underline; font-size:1rem; }
+    .top .theme-toggle { border-color:rgba(255,255,255,.35); color:#fff; }
+    .top .hero { text-align:left; max-width:none; margin:0; padding:clamp(1.5rem,5vw,3.5rem) 0 clamp(2.5rem,5vw,4rem); }
+    .kicker { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin-bottom:1rem; }
+    .kicker .k { font-size:.8rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#d7e2ff; }
+    .pill { font-size:.75rem; font-weight:700; letter-spacing:0; text-transform:none; padding:.15rem .6rem; border-radius:1rem; background:#daf5e6; color:#0d5a33; }
+    .pill.ver { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.3); }
+    .top .hero h1 { font-size:clamp(2.3rem,5vw,4rem); letter-spacing:-.03em; line-height:1.08; margin-bottom:1rem; }
+    .top .hero h1 span { color:var(--hl); }
+    .top .hero h1 .dev { display:inline-block; color:#fff; transition:opacity .25s,transform .25s; }
+    .top .hero p { color:#d7e2ff; margin:0 0 1.25rem; max-width:68ch; font-size:1.15rem; }
+    .top .hero p.notice { font-size:.9rem; max-width:88ch; padding:.6rem .9rem; border-radius:.6rem; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.3); color:#fff; margin-bottom:1.5rem; }
+    .top .hero-buttons { justify-content:flex-start; }
+    .top .btn-primary { background:#fff; color:var(--ink); }
+    .top .btn-primary:hover { background:#e3ebff; color:var(--ink); }
+    .top .btn-outline { border-color:rgba(255,255,255,.45); color:#fff; }
+    .top .btn-outline:hover { background:rgba(255,255,255,.12); color:#fff; }
+    .subnav { position:sticky; top:0; z-index:5; background:color-mix(in srgb,var(--bg) 88%,transparent); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+    .subnav .wrap { display:flex; gap:.5rem; overflow-x:auto; padding-top:.6rem; padding-bottom:.6rem; }
+    .subnav a { white-space:nowrap; padding:.35rem .9rem; border-radius:2rem; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.92rem; }
+    .subnav a:hover { border-color:var(--c); color:var(--text); }
+    section { padding:3rem 0 0; scroll-margin-top:3.5rem; }
+    main { padding-bottom:1rem; }
+    .section-head { text-align:left; max-width:none; margin:0 0 1.25rem; }
+    .section-head .eyebrow { display:none; }
+    .section-head h2 { font-size:1.75rem; display:flex; align-items:center; gap:.6rem; letter-spacing:-.03em; }
+    .section-head h2::before { content:""; flex:none; width:.7rem; height:1.6rem; border-radius:.3rem; background:var(--c); }
+    .section-head p { max-width:65ch; }
+    .story, .flow-col, .feature-card, .download-card, .faq details, .rule, .cat, .step { border-radius:1rem !important; }
+    .story .q::before, .story .q::after { color:var(--c); }
+    .flow-col.core { border-color:var(--c); }
+    .browser { border-radius:1rem; }
+    footer { max-width:76rem; text-align:left; display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem 2rem; padding:1.5rem clamp(1rem,4vw,3rem); margin-top:4rem; border-top:1px solid var(--border); font-size:.92rem; }
+    footer .footer-links { justify-content:flex-start; margin:0; gap:.5rem 1.25rem; }
+    footer .footer-links a { text-decoration:underline; }
+    footer > p { width:100%; }
+    .node { border-left:3px solid var(--c); }
+    .feature-card { border-top:3px solid var(--c) !important; }
+    .top .hero p.devices { font-size:.95rem; font-weight:600; color:var(--hl); margin-top:-.5rem; }
+    .pill.beta { background:#fde7c2; color:#7a4300; }
+    .pill.adv { background:#e6e0ff; color:#3d2a85; }
+    .top .hero-stats { justify-content:flex-start; margin:0 0 1.25rem; }
+    .top .hero-stats div { text-align:left; }
+    .top .hero-stats strong { color:#fff; }
+    .top .hero-stats span { color:#d7e2ff; }
+    .rule-tag.when { color:var(--c); background:color-mix(in srgb,var(--c) 14%,transparent); }
+    @media (max-width: 640px) {
+      .top .hero-buttons { flex-direction:row; align-items:flex-start; }
+      .top nav { padding:1rem 0; }
+    }
+    :root { --c:#9d9dff; --hero:radial-gradient(ellipse at 92% 10%,#6262ed 0,transparent 62%),linear-gradient(120deg,#171738,#30308a 65%,#4545b5); --hl:#d5d5ff; --ink:#13306b; } [data-theme="light"] { --c:#5b5bf0; }
   </style>
 </head>
 <body>
+  <div class="top"><div class="wrap">
   <nav>
-    <div class="logo">WireGuard VPN + Axis<small><a href="https://mo3he.github.io/">Part of Mo3he's Axis camera projects</a></small></div>
+    <a class="crumb" href="https://axis.mohome.net/#access">&larr; All projects &middot; Remote access</a>
     <div class="links">
-      <a href="#how" class="opt">How it works</a>
-      <a href="#preview">Try it</a>
-      <a href="#download">Download</a>
+      <a href="/about/" class="opt">About &amp; contact</a>
       <a href="https://github.com/Mo3he/Axis_Cam_WireGuard" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener" class="sponsor opt">Sponsor</a>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
         <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </nav>
-
   <header class="hero">
-    <div class="badge">Open Source &middot; ACAP for Axis devices</div>
-    <h1>Connect your Axis camera to <span>WireGuard</span></h1>
-    <p>Join an existing WireGuard network and reach camera services through the proxies and forwards you choose. Runs in userspace, directly on the camera.</p>
+    <div class="kicker"><span class="k">WireGuard VPN &middot; ACAP</span><span class="pill">Stable</span><span class="pill">Easy setup</span><span class="pill ver" id="heroVer">v1.2.21 &middot; Updated 30 Nov 2026</span></div>
+    <h1>Connect your Axis <span class="dev" id="heroWord">device</span> to <span>WireGuard</span></h1>
+    <p>Join an existing WireGuard network and reach device services through the proxies and forwards you choose. Runs in userspace, directly on the device.</p>
+      <p class="devices">Works on Axis cameras, door stations, intercoms, speakers, radars and encoders.</p>
+    <p class="notice"><strong>Disclaimer:</strong> This is an independent, community-developed ACAP package and is <strong>not an official Axis Communications product</strong>. It is not affiliated with, endorsed by, or supported by Axis Communications AB. Use at your own risk.</p>
     <div class="hero-buttons">
       <a href="#preview" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg> Try the live preview</a>
       <a href="#download" class="btn btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download</a>
     </div>
   </header>
-
-  <div class="disclaimer"><div>
-    <strong>Disclaimer:</strong> This is an independent, community-developed ACAP package and is <strong>not an official Axis Communications product</strong>. It is not affiliated with, endorsed by, or supported by Axis Communications AB. Use at your own risk.
   </div></div>
+  <div class="subnav" role="navigation" aria-label="On this page"><div class="wrap"><a href="#why">Why use it</a><a href="#how">How it works</a><a href="#preview">Preview</a><a href="#features">Features</a><a href="#download">Download</a><a href="#install">Install</a><a href="#faq">Questions</a></div></div>
 
   <main>
     <section id="why">
@@ -228,8 +313,8 @@
           <p>These examples show what the app can do and where it fits into an existing setup.</p>
         </div>
         <div class="story-grid">
-          <div class="story"><div class="q">I need to reach a camera from another network</div><p>Join the camera to your WireGuard network, then use a configured proxy or port forward to reach its services.</p></div>
-          <div class="story"><div class="q">I want to expose only a few services</div><p>Forward only the camera ports you need, or use the built-in HTTP CONNECT and SOCKS5 proxies.</p></div>
+          <div class="story"><div class="q">I need to reach a device from another network</div><p>Join the device to your WireGuard network, then use a configured proxy or port forward to reach its services.</p></div>
+          <div class="story"><div class="q">I want to expose only a few services</div><p>Forward only the device ports you need, or use the built-in HTTP CONNECT and SOCKS5 proxies.</p></div>
           <div class="story"><div class="q">I don't want to install a VPN driver</div><p>The app runs without root access or a kernel TUN device, using userspace networking.</p></div>
         </div>
       </div>
@@ -239,24 +324,24 @@
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">How it works</span>
-          <h2>A camera joins your VPN; you choose what can pass through</h2>
-          <p>The camera connects to a WireGuard peer, while the app exposes selected camera services through proxies and port forwards.</p>
+          <h2>A device joins your VPN; you choose what can pass through</h2>
+          <p>The device connects to a WireGuard peer, while the app exposes selected device services through proxies and port forwards.</p>
         </div>
         <div class="flow">
           <div class="flow-col">
             <h3>Your VPN</h3>
-            <div class="node"><span class="i" aria-hidden="true">🔑</span><div><strong>WireGuard peer</strong><span>Import a configuration for a network you control</span></div></div>
+            <div class="node"><div><strong>WireGuard peer</strong><span>Import a configuration for a network you control</span></div></div>
           </div>
           <div class="flow-link"><span class="arrow" aria-hidden="true"></span><small>encrypted tunnel</small></div>
           <div class="flow-col core">
-            <h3>WireGuard VPN, on the camera</h3>
-            <div class="node"><span class="i" aria-hidden="true">🔒</span><div><strong>Encrypted tunnel</strong><span>Userspace WireGuard; no root or kernel TUN</span></div></div>
-            <div class="node"><span class="i" aria-hidden="true">↔️</span><div><strong>Selected services</strong><span>HTTP, SOCKS5, and fixed TCP/UDP forwards</span></div></div>
+            <h3>WireGuard VPN, on the device</h3>
+            <div class="node"><div><strong>Encrypted tunnel</strong><span>Userspace WireGuard; no root or kernel TUN</span></div></div>
+            <div class="node"><div><strong>Selected services</strong><span>HTTP, SOCKS5, and fixed TCP/UDP forwards</span></div></div>
           </div>
           <div class="flow-link"><span class="arrow" aria-hidden="true"></span><small>selected proxies and ports</small></div>
           <div class="flow-col">
             <h3>Your devices</h3>
-            <div class="node"><span class="i" aria-hidden="true">🖥️</span><div><strong>VPN peers</strong><span>Reach the camera through the routes you configure</span></div></div>
+            <div class="node"><div><strong>VPN peers</strong><span>Reach the device through the routes you configure</span></div></div>
           </div>
         </div>
         <p class="flow-note">The preview uses invented sample data. Connect the app to your real device and network for live results.</p>
@@ -267,7 +352,7 @@
       <div class="wrap">
         <div class="section-head">
           <span class="eyebrow">Web interface</span>
-          <h2>Try the camera-side controls</h2>
+          <h2>Try the device-side controls</h2>
           <p>Explore the actual settings UI with a safe sample peer and fictitious values.</p>
         </div>
         <div class="browser">
@@ -292,12 +377,12 @@
           <h2>Remote access with explicit boundaries</h2>
         </div>
         <div class="features">
-          <div class="feature-card"><div class="icon" aria-hidden="true">🧩</div><h3>Use an existing peer config</h3><p>Import the WireGuard .conf supplied by your VPN administrator.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">🌐</div><h3>Proxy camera traffic</h3><p>Use HTTP CONNECT or SOCKS5 from a device that can reach the VPN address.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">🔌</div><h3>Forward specific ports</h3><p>Expose only the TCP or UDP services you configure.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">🛡️</div><h3>No root required</h3><p>Runs through userspace networking on supported devices.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">📱</div><h3>Fits two generations</h3><p>ACAP 4 supports aarch64 and armv7hf; a legacy ACAP 3 build is also available for armv7hf.</p></div>
-          <div class="feature-card"><div class="icon" aria-hidden="true">⚠️</div><h3>Limit peer access</h3><p>A VPN peer can reach enabled inbound proxies and forwarded services.</p></div>
+          <div class="feature-card"><h3>Use an existing peer config</h3><p>Import the WireGuard .conf supplied by your VPN administrator.</p></div>
+          <div class="feature-card"><h3>Proxy device traffic</h3><p>Use HTTP CONNECT or SOCKS5 from a device that can reach the VPN address.</p></div>
+          <div class="feature-card"><h3>Forward specific ports</h3><p>Expose only the TCP or UDP services you configure.</p></div>
+          <div class="feature-card"><h3>No root required</h3><p>Runs through userspace networking on supported devices.</p></div>
+          <div class="feature-card"><h3>Fits two generations</h3><p>ACAP 4 supports aarch64 and armv7hf; a legacy ACAP 3 build is also available for armv7hf.</p></div>
+          <div class="feature-card"><h3>Limit peer access</h3><p>A VPN peer can reach enabled inbound proxies and forwarded services.</p></div>
         </div>
       </div>
     </section>
@@ -333,9 +418,9 @@
         </div>
         <div class="steps">
           <div class="step"><div class="step-num">1</div><div class="step-text"><strong>Download the package</strong><span>Choose the matching architecture; use the legacy ACAP 3 package only for older devices.</span></div></div>
-          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Install it</strong><span>In the camera UI, go to <strong>Apps &rarr; Add app</strong> and upload the package.</span></div></div>
+          <div class="step"><div class="step-num">2</div><div class="step-text"><strong>Install it</strong><span>In the device UI, go to <strong>Apps &rarr; Add app</strong> and upload the package.</span></div></div>
           <div class="step"><div class="step-num">3</div><div class="step-text"><strong>Add your WireGuard configuration</strong><span>Open the app and import the <code>.conf</code> from your VPN administrator.</span></div></div>
-          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Choose proxies and forwards</strong><span>Enable only the camera services you need, then connect from an authorized VPN peer.</span></div></div>
+          <div class="step"><div class="step-num">4</div><div class="step-text"><strong>Choose proxies and forwards</strong><span>Enable only the device services you need, then connect from an authorized VPN peer.</span></div></div>
         </div>
       </div>
     </section>
@@ -347,8 +432,8 @@
           <h2>Good to know</h2>
         </div>
         <div class="faq">
-          <details><summary>Does this route every camera app through the VPN?</summary><p>No. The userspace build provides proxies and selected port forwards; it does not transparently route all firmware traffic.</p></details>
-          <details><summary>Who can use the inbound SOCKS5 proxy?</summary><p>Peers that can reach the camera over the VPN. Restrict VPN membership and keep camera services authenticated.</p></details>
+          <details><summary>Does this route every device app through the VPN?</summary><p>No. The userspace build provides proxies and selected port forwards; it does not transparently route all firmware traffic.</p></details>
+          <details><summary>Who can use the inbound SOCKS5 proxy?</summary><p>Peers that can reach the device over the VPN. Restrict VPN membership and keep device services authenticated.</p></details>
           <details><summary>What if an old unsigned build is installed?</summary><p>The README notes that upgrading to a signed build may require uninstalling the old package first.</p></details>
         </div>
       </div>
@@ -360,7 +445,8 @@
       <a href="https://github.com/Mo3he/Axis_Cam_WireGuard" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/Mo3he/Axis_Cam_WireGuard#readme" target="_blank" rel="noopener">Full documentation</a>
       <a href="https://github.com/Mo3he/Axis_Cam_WireGuard/issues" target="_blank" rel="noopener">Report an issue</a>
-      <a href="https://mo3he.github.io/">All projects</a>
+      <a href="/about/">About &amp; contact</a>
+      <a href="https://axis.mohome.net/">All projects</a>
       <a href="https://github.com/sponsors/Mo3he" target="_blank" rel="noopener">Sponsor</a>
       <a href="https://buymeacoffee.com/mo3he" target="_blank" rel="noopener">Buy Me a Coffee</a>
     </div>
@@ -416,13 +502,17 @@
           for (i = 0; i < releases.length && !rel; i++) if (!releases[i].draft && !releases[i].prerelease) rel = releases[i];
           for (i = 0; i < releases.length && !rel; i++) if (!releases[i].draft) rel = releases[i];
           if (!rel) return;
+          var relDate = new Date(rel.published_at);
+          var heroVer = document.getElementById('heroVer');
+          if (heroVer) heroVer.textContent = rel.tag_name + ' \u00b7 Updated ' + relDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
           document.getElementById('relVersion').textContent = rel.tag_name + (rel.prerelease ? ' (pre-release)' : '') + ' \u00b7 ' + new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
           var buttons = document.querySelectorAll('a[data-arch]');
           for (i = 0; i < buttons.length; i++) {
             var arch = buttons[i].getAttribute('data-arch');
+            var suffix = buttons[i].getAttribute('data-suffix') || ('_' + arch + '.eap');
             for (var j = 0; j < rel.assets.length; j++) {
               var name = rel.assets[j].name.toLowerCase();
-              if (name.endsWith('_' + arch + '.eap') && !name.includes('_hksv_')) {
+              if (name.endsWith(suffix) && !name.includes('_hksv_')) {
                 buttons[i].href = rel.assets[j].browser_download_url;
                 buttons[i].removeAttribute('target');
                 break;
@@ -431,6 +521,16 @@
           }
         })
         .catch(function () {});
+
+      var word = document.getElementById('heroWord');
+      if (word && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var words = ["device", "camera", "door station", "intercom", "speaker", "radar", "encoder"], w = 0;
+        setInterval(function () {
+          w = (w + 1) % words.length;
+          word.style.opacity = '0'; word.style.transform = 'translateY(8px)';
+          setTimeout(function () { word.textContent = words[w]; word.style.opacity = '1'; word.style.transform = 'none'; }, 250);
+        }, 3000);
+      }
     })();
   </script>
 </body>
