@@ -11,15 +11,29 @@ name: Vulnerability scan
 on:
   push:
     branches: [main]
+    paths:
+      - "**.go"
+      - "**/go.mod"
+      - "**/go.sum"
+      - ".github/workflows/govulncheck.yml"
   pull_request:
+    paths:
+      - "**.go"
+      - "**/go.mod"
+      - "**/go.sum"
+      - ".github/workflows/govulncheck.yml"
   schedule:
-    - cron: "41 4 * * 1"
+    - cron: "39 6 * * 2"
 
 permissions:
   contents: read
 
 env:
   MODULE_DIR: app/wireguard
+
+concurrency:
+  group: govulncheck-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   govulncheck:
