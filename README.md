@@ -309,10 +309,11 @@ status for this project:
   `[::1]` instead (verified on 13.0.114 and 12.11.77).
 - [ ] **Sign via ACAP Portal** - Still required for production install on OS 13.
 
-Note: `compatibleOsVersions` is only enforced from AXIS OS 12.10 onward. Setting
-`max: 13` (with the SDK's auto `min: 12.10.68`) therefore does not raise the floor
-for older firmware, devices below 12.10 ignore the field entirely, so the
-package still installs down to OS 10.x.
+Note: `compatibleOsVersions` is only enforced from AXIS OS 12.10 onward;
+devices below 12.10 ignore the field. The declared minimum is 11.11, the
+oldest AXIS OS the package is device-tested on. It still installs on 10.x,
+but the settings page cannot reach the app there: reverse proxies need AXIS OS
+11.8 or later.
 
 For the full list of OS 13 changes see
 [AXIS OS 13 breaking changes](https://www.axis.com/for-developers/news/AXIS-OS-13-breaking-changes)
