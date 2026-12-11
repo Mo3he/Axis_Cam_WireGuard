@@ -18,11 +18,11 @@ if [ -z "${RUNTIME:-}" ]; then
 		exit 1
 	fi
 fi
-echo "==> Using container runtime: ${RUNTIME}"
+echo "==> Using container runtime: $RUNTIME"
 
 # Remove any previously built .eap files so only the current build remains
 echo '==> Cleaning old .eap files...'
-rm -f "${REPO_ROOT}"/*.eap
+rm -f "$REPO_ROOT"/*.eap
 
 # build_arch <arch>
 # Uses BuildKit --output to extract the .eap directly.
@@ -30,18 +30,18 @@ rm -f "${REPO_ROOT}"/*.eap
 # so we build with a tag, copy the .eap out via a temporary container, then clean up.
 build_arch() {
 	ARCH=$1
-	echo "==> Building .eap package for ${ARCH}..."
-	if [ "$RUNTIME" = "podman" ] && [ "$(uname -s)" = "Darwin" ]; then
-		TAG="wireguard-acap-build-${ARCH}-$$"
+	echo "==> Building .eap package for $ARCH..."
+	if [ "$RUNTIME" = podman ] && [ "$(uname -s)" = Darwin ]; then
+		TAG="wireguard-acap-build-$ARCH-$$"
 		DOCKER_BUILDKIT=1 "$RUNTIME" build --build-arg ARCH="$ARCH" -t "$TAG" "$REPO_ROOT"
 		CID=$("$RUNTIME" create "$TAG")
-		"$RUNTIME" cp "${CID}":/ "${REPO_ROOT}/"
+		"$RUNTIME" cp "$CID":/ "$REPO_ROOT/"
 		"$RUNTIME" rm -f "$CID" >/dev/null 2>&1 || true
 		"$RUNTIME" rmi -f "$TAG" >/dev/null 2>&1 || true
 	else
 		DOCKER_BUILDKIT=1 "$RUNTIME" build \
 			--build-arg ARCH="$ARCH" \
-			-o type=local,dest="${REPO_ROOT}" \
+			-o type=local,dest="$REPO_ROOT" \
 			"$REPO_ROOT"
 	fi
 }

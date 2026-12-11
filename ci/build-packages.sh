@@ -42,7 +42,7 @@ if [ "${VERSION:-}" != "${VERSION%%-*}" ]; then
 	suffix=-${VERSION#*-}
 	for package in releases/*"_${base}_"{aarch64,armv7hf}*.eap; do
 		[ -e "$package" ] || continue
-		mv "$package" "${package/_${base}_/_${base}${suffix}_}"
+		mv "$package" "${package/_${base}_/_$base${suffix}_}"
 	done
 fi
 

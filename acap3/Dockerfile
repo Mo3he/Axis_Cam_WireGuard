@@ -2,7 +2,7 @@ ARG UBUNTU_VERSION=20.04
 ARG GO_VERSION=1.27.4
 
 # Build go binary
-FROM docker.io/golang:${GO_VERSION} AS gobuilder
+FROM docker.io/golang:$GO_VERSION AS gobuilder
 
 COPY acap3/app /opt/app/
 # Reuse the shared sources from the main app directory
@@ -19,14 +19,14 @@ RUN GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 \
     go build -ldflags='-s -w' -o ../lib/wireguard-userspace . && \
     chmod 755 ../lib/wireguard-userspace
 
-FROM docker.io/axisecp/acap-sdk:3.5-armv7hf-ubuntu${UBUNTU_VERSION} AS builder
+FROM docker.io/axisecp/acap-sdk:3.5-armv7hf-ubuntu$UBUNTU_VERSION AS builder
 COPY --from=gobuilder /opt/app /opt/app
 WORKDIR /opt/app
 
 ARG APPMAJORVERSION=1
 ARG APPMINORVERSION=2
 ARG APPMICROVERSION=13
-RUN sed -i "s/VER_MAJOR/${APPMAJORVERSION}/g;s/VER_MINOR/${APPMINORVERSION}/g;s/VER_MICRO/${APPMICROVERSION}/g" package.conf
+RUN sed -i "s/VER_MAJOR/$APPMAJORVERSION/g;s/VER_MINOR/$APPMINORVERSION/g;s/VER_MICRO/$APPMICROVERSION/g" package.conf
 
 # ACAP 3 firmware expects the settings page at the app root, not in html/
 # hadolint ignore=DL3059

@@ -203,7 +203,7 @@ CONF=$1; CAM=$2; USER=$3; PASS=$4
 get() { grep -m1 "^\s*$1" "$CONF" | sed 's/.*= *//' | tr -d '\r'; }
 
 curl --digest -u "$USER:$PASS" \
-  --data-urlencode "action=update" \
+  --data-urlencode 'action=update' \
   --data-urlencode "root.wireguardconfig.PrivateKey=$(get PrivateKey)" \
   --data-urlencode "root.wireguardconfig.PeerPublicKey=$(get PublicKey)" \
   --data-urlencode "root.wireguardconfig.Endpoint=$(get Endpoint)" \

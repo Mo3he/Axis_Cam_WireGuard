@@ -6,15 +6,15 @@ ARG SDK=acap-native-sdk
 ARG GO_VERSION=1.27.4
 
 # Build go binary
-FROM docker.io/golang:${GO_VERSION} AS gobuilder-aarch64
+FROM docker.io/golang:$GO_VERSION AS gobuilder-aarch64
 ENV GOARCH=arm64
 
-FROM docker.io/golang:${GO_VERSION} AS gobuilder-armv7hf
+FROM docker.io/golang:$GO_VERSION AS gobuilder-armv7hf
 ENV GOARCH=arm
 ENV GOARM=7
 
 # hadolint ignore=DL3006
-FROM gobuilder-${ARCH} AS gobuilder
+FROM gobuilder-$ARCH AS gobuilder
 ARG ARCH
 
 COPY ./app /opt/app/
@@ -24,12 +24,12 @@ RUN GOOS=linux CGO_ENABLED=0 \
     chmod 755 ../lib/wireguard-userspace
 
 # Create ACAP package
-FROM ${REPO}/${SDK}:${VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION} AS builder
+FROM $REPO/$SDK:$VERSION-$ARCH-ubuntu$UBUNTU_VERSION AS builder
 ARG ARCH
 COPY --from=gobuilder /opt/app /opt/app
 WORKDIR /opt/app
 
-RUN sed -i "s/\"BUILDARCH\"/\"${ARCH}\"/" manifest.json
+RUN sed -i "s/\"BUILDARCH\"/\"$ARCH\"/" manifest.json
 
 RUN . /opt/axis/acapsdk/environment-setup* && acap-build .
 
