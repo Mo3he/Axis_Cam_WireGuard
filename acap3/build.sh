@@ -2,7 +2,7 @@
 set -eu
 
 SCRIPT_DIR=$(cd -P "$(dirname "$0")" && pwd) # acap3/
-REPO_ROOT=$(cd -P "$SCRIPT_DIR/.." && pwd) # repo root
+REPO_ROOT=$(cd -P "$SCRIPT_DIR/.." && pwd)   # repo root
 # Auto-detect container runtime.
 # Prefer docker when the daemon is reachable; fall back to podman.
 if [ -z "${RUNTIME:-}" ]; then
