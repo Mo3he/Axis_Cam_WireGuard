@@ -35,7 +35,6 @@ lightweight way.
 - [Ports & security](#ports--security)
 - [How it works](#how-it-works)
 - [Build from source](#build-from-source)
-- [Roadmap](#roadmap)
 - [Links](#links)
 - [License](#license)
 
@@ -62,16 +61,12 @@ The app runs entirely in userspace using
 > Most cameras use the **ACAP 4** build. Use the **ACAP 3** build only on legacy
 > cameras that don't support ACAP 4 (typically AXIS OS 9–10).
 
-### Tested on
+The ACAP 4 package declares AXIS OS 11.11, the oldest version it is tested on, as
+its minimum (enforced from AXIS OS 12.10). It still installs on 10.x, but the
+settings page cannot reach the app there because that needs AXIS OS 11.8 or
+later.
 
-Device tests of v1.2.21 (2026-11-30) on real cameras:
-
-| Device | AXIS OS | Architecture | Result |
-|---|---|---|---|
-| AXIS P7304 Video Encoder | 11.11.238 | armv7hf | passed |
-| AXIS P3288-LV Dome Camera | 12.11.77 | aarch64 | passed |
-| AXIS D6310 Air Quality Sensor | 13.0.114 | aarch64 | passed |
-| AXIS M3098-LV Dome Camera | 13.0.114 | aarch64 | passed |
+Tested on AXIS OS 11.11, 12.11 and 13.
 
 ## Installation
 
@@ -235,6 +230,9 @@ by another application, the proxy will fail to start and log an error; change
 the port in settings to resolve the conflict. The actual bound addresses are
 shown in the connection details panel in the UI.
 
+Forwarded ports connect to the camera on `[::1]` first, because the AXIS OS 13
+web server answers `127.0.0.1` in plain HTTP on every port, including 443.
+
 ### Saving config
 
 Click **Save** in the UI; the app stops the tunnel, applies the new config, and
@@ -287,37 +285,6 @@ Requires Docker. Two separate build scripts cover the two SDK generations.
 ```sh
 cd acap3 && ./build.sh
 ```
-
-## Roadmap
-
-### AXIS OS 13 preparation
-
-AXIS OS 13 introduces breaking changes that affect ACAP applications. Current
-status for this project:
-
-- [x] **Recompile for 64-bit time (Y2038)** - ACAP 4 builds use Native SDK
-  `12.10.0` on Ubuntu `24.04`.
-- [x] **Migrate to Manifest Schema v2** - `manifest.json` uses Schema v2 with
-  `compatibleOsVersions` and an OS 13 max (`13`).
-- [x] **Audit for executable stack** - Packaged `wireguardconfig` and
-  `lib/wireguard-userspace` were checked for both architectures; all report
-  non-executable GNU_STACK (`RW`).
-- [x] **HTTPS-only UI check** - Web UI API calls use relative paths and no
-  hardcoded remote `http://` or `ws://` endpoints.
-- [x] **HTTPS through the tunnel** - OS 13's web server answers `127.0.0.1` in
-  plain HTTP on every port, 443 included, so forwarded ports connect to
-  `[::1]` instead (verified on 13.0.114 and 12.11.77).
-- [ ] **Sign via ACAP Portal** - Still required for production install on OS 13.
-
-Note: `compatibleOsVersions` is only enforced from AXIS OS 12.10 onward;
-devices below 12.10 ignore the field. The declared minimum is 11.11, the
-oldest AXIS OS the package is device-tested on. It still installs on 10.x,
-but the settings page cannot reach the app there: reverse proxies need AXIS OS
-11.8 or later.
-
-For the full list of OS 13 changes see
-[AXIS OS 13 breaking changes](https://www.axis.com/for-developers/news/AXIS-OS-13-breaking-changes)
-and [Changes in AXIS OS 13](https://help.axis.com/en-us/axis-os#changes-in-axis-os-13).
 
 ## Links
 
