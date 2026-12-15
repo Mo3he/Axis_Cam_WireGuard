@@ -60,6 +60,11 @@ The app runs entirely in userspace using
 
 > Most cameras use the **ACAP 4** build. Use the **ACAP 3** build only on legacy
 > cameras that don't support ACAP 4 (typically AXIS OS 9–10).
+>
+> On the ACAP 3 build the settings page cannot show the public key of a saved
+> private key, and has no **Remove saved key** button. Copy the public key when
+> you generate or paste the key. To remove a saved key, set
+> `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`.
 
 The ACAP 4 package declares AXIS OS 11.11, the oldest version it is tested on, as
 its minimum (enforced from AXIS OS 12.10). It still installs on 10.x, but the
@@ -171,7 +176,8 @@ root.wireguardconfig.PeerPublicKey=<base64>
 root.wireguardconfig.PrivateKey=******
 ```
 
-The private key is listed as `******`. The camera's public key is available from
+The private key is listed as `******`. On the ACAP 4 build, the camera's public
+key is available from
 `https://<camera-ip>/local/wireguardconfig/api/settings` (`PublicKey`).
 
 ### Push a new config
