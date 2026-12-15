@@ -46,16 +46,16 @@ The app runs entirely in userspace using
 
 - **No root required:** runs as the standard unprivileged `sdk` ACAP user (ACAP
   4 builds).
-- **Compatible with AXIS OS 9.x through 13:** see the Compatibility section
-  below.
+- **Compatible with AXIS OS 9.x–10.x (ACAP 3 build) and 11.11–13:** see the
+  Compatibility section below.
 - **No kernel TUN device:** all networking is handled inside the process.
 
 ## Compatibility
 
 | Build | AXIS OS | Architecture | Notes |
 |---|---|---|---|
-| ACAP 4 (native SDK) | 10.x – 13 | aarch64 | Standard build |
-| ACAP 4 (native SDK) | 10.x – 13 | armv7hf | Standard build |
+| ACAP 4 (native SDK) | 11.11 – 13 | aarch64 | Standard build |
+| ACAP 4 (native SDK) | 11.11 – 13 | armv7hf | Standard build |
 | ACAP 3 (legacy SDK) | 9.x – 10.x | armv7hf | Legacy cameras (`EmbeddedDevelopment.Version=2.x`) |
 
 > Most cameras use the **ACAP 4** build. Use the **ACAP 3** build only on legacy
@@ -70,8 +70,9 @@ Tested on AXIS OS 11.11, 12.11 and 13.
 
 ## Installation
 
-> **Signed packages:** Release `.eap` files are signed with the Axis ACAP
-> signing service and install normally on AXIS OS 12.10 and later.
+> **Signed packages:** The standard `aarch64` and `armv7hf` release packages
+> are signed with the Axis ACAP signing service and install normally on AXIS OS
+> 12.10 and later. The `_acap3` package for legacy cameras is unsigned.
 >
 > **Upgrading from an earlier version?** The signing vendor changed, so
 > installing over a previously installed unsigned build can fail with
@@ -89,8 +90,8 @@ install via the camera's web interface under **Apps -> Add app**.
 
 | SDK | Architecture | File |
 |---|---|---|
-| ACAP 4 (OS 10.x – 13) | aarch64 | `WireGuard_VPN_<version>_aarch64.eap` |
-| ACAP 4 (OS 10.x – 13) | armv7hf | `WireGuard_VPN_<version>_armv7hf.eap` |
+| ACAP 4 (OS 11.11 – 13) | aarch64 | `signed_WireGuard_VPN_<version>_aarch64.eap` |
+| ACAP 4 (OS 11.11 – 13) | armv7hf | `signed_WireGuard_VPN_<version>_armv7hf.eap` |
 | ACAP 3 (OS 9.x – 10.x) | armv7hf | `WireGuard_VPN_<version>_armv7hf_acap3.eap` |
 
 ## Configuration
@@ -100,7 +101,7 @@ Open the app's settings page in the camera web UI and fill in:
 | Parameter | Description |
 |---|---|
 | **Private Key** | Your WireGuard private key for this camera (keep secret) |
-| **Listen Port** | Local UDP port (leave blank for random, or use 51820) |
+| **Listen Port** | Local UDP port (default: `51820`) |
 | **Endpoint** | WireGuard server address and port, e.g. `vpn.example.com:51820` |
 | **Peer Public Key** | Public key of your WireGuard server |
 | **Allowed IPs** | Routes to send through the VPN (default: `0.0.0.0/0` for all traffic) |
@@ -108,6 +109,7 @@ Open the app's settings page in the camera web UI and fill in:
 | **HTTP Proxy Port** | Port for the HTTP CONNECT proxy on localhost (default: `8080`) |
 | **Outbound SOCKS5 Port** | Port for the outbound SOCKS5 proxy on localhost (default: `1080`) |
 | **MTU** | Tunnel MTU (default: `1420`, valid range `576` to `1500`) |
+| **Forwarded Ports** | Camera ports reachable over WireGuard (default: `80,443,554`) |
 | **Local Forwards** | Fixed TCP/UDP relays from `127.0.0.1` on the camera to a host through the tunnel, as comma-separated `proto:localport:host:port` (e.g. `udp:5514:10.0.0.1:514`). Local ports must be `1024` or above. Empty by default |
 
 The Private Key field appears blank when you revisit the settings: the key never
@@ -146,9 +148,10 @@ AllowedIPs = 10.0.0.2/32
 
 ## Config API
 
-The app exposes its configuration entirely through the standard VAPIX
-`param.cgi` endpoint, with no custom API server required. Any HTTP client with camera
-credentials can read or write the config.
+The app exposes its configuration through the standard VAPIX `param.cgi`
+endpoint. It also runs its own settings API on `127.0.0.1:2203`, which the
+settings page uses. Any HTTP client with camera credentials can read or write
+the config.
 
 ### Read current config
 
@@ -195,7 +198,7 @@ no restart required. A successful update returns `OK`.
 # Usage: ./push-config.sh vpn.conf <camera-ip> <username> <password>
 CONF=$1; CAM=$2; USER=$3; PASS=$4
 
-get() { grep -m1 "^\s*$1" "$CONF" | sed 's/.*= *//' | tr -d '\r'; }
+get() { grep -m1 "^\s*$1" "$CONF" | sed 's/^[^=]*= *//' | tr -d '\r'; }
 
 curl --digest -u "$USER:$PASS" \
   --data-urlencode 'action=update' \
@@ -214,12 +217,15 @@ curl --digest -u "$USER:$PASS" \
 |---|---|---|
 | **HTTP CONNECT proxy** | `http://127.0.0.1:<HTTPProxyPort>` | Routes outbound HTTP/HTTPS camera traffic through WireGuard |
 | **Outbound SOCKS5** | `127.0.0.1:<OutboundSOCKS5Port>` | Routes outbound TCP from camera services (e.g. MQTT) through WireGuard |
-| **Inbound SOCKS5** | `<wireguard-ip>:1080` | Allows WireGuard peers to reach any camera port |
+| **Forwarded ports** | `<wireguard-ip>:80 / 443 / 554` | Camera web UI, HTTPS and RTSP over the tunnel; change the list with **Forwarded Ports** |
+| **Inbound SOCKS5** | `<wireguard-ip>:1080` | Allows WireGuard peers to reach camera ports, except services bound to `127.0.0.1` only |
 | **Local forwards** | `127.0.0.1:<localport>` (TCP or UDP) | Relays camera services that cannot use a proxy (e.g. syslog) to a fixed host through WireGuard |
+| **Settings API** | `127.0.0.1:2203` | The settings page's API, reached through the camera's reverse proxy (admin only) |
 
-> **Security:** the inbound SOCKS5 proxy is bound to the tunnel IP and is
-> therefore reachable by any WireGuard peer. Restrict access with your VPN's own
-> peer allow-lists, and keep the camera behind its normal authentication.
+> **Security:** the forwarded ports and the inbound SOCKS5 proxy are bound to the
+> tunnel IP and are therefore reachable by any WireGuard peer. Restrict access with
+> your VPN's own peer allow-lists, and keep the camera behind its normal
+> authentication.
 
 ## How it works
 
@@ -236,7 +242,7 @@ web server answers `127.0.0.1` in plain HTTP on every port, including 443.
 ### Saving config
 
 Click **Save** in the UI; the app stops the tunnel, applies the new config, and
-restarts within a few seconds. All six fields are saved as a single operation so
+restarts within a few seconds. All eleven fields are saved as a single operation so
 only one restart occurs.
 
 ### Routing outbound camera traffic through WireGuard
@@ -274,7 +280,7 @@ against `127.0.0.1`, so the certificate must allow that name.
 
 Requires Docker. Two separate build scripts cover the two SDK generations.
 
-**ACAP 4 native SDK** (AXIS OS 10.x through 13, aarch64 + armv7hf):
+**ACAP 4 native SDK** (AXIS OS 11.11 through 13, aarch64 + armv7hf):
 
 ```sh
 ./build.sh
