@@ -46,8 +46,8 @@ The app runs entirely in userspace using
 
 - **No root required:** runs as the standard unprivileged `sdk` ACAP user (ACAP
   4 builds).
-- **Compatible with AXIS OS 9.x–10.x (ACAP 3 build) and 11.11–13:** see the
-  Compatibility section below.
+- **Compatible with AXIS OS 9.x–10.x (ACAP 3 build, armv7hf) and 11.11–13:**
+  see the Compatibility section below.
 - **No kernel TUN device:** all networking is handled inside the process.
 
 ## Compatibility
@@ -65,6 +65,11 @@ The app runs entirely in userspace using
 > private key, and has no **Remove saved key** button. Copy the public key when
 > you generate or paste the key. To remove a saved key, set
 > `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`.
+>
+> **aarch64 cameras on AXIS OS 10.x:** no package fits. The ACAP 3 build is
+> armv7hf only, and the settings page of the ACAP 4 package needs AXIS OS 11.8
+> or later. Upgrade the camera to AXIS OS 11.11 LTS or later and use the ACAP 4
+> build.
 
 The ACAP 4 package declares AXIS OS 11.11, the oldest version it is tested on, as
 its minimum (enforced from AXIS OS 12.10). It still installs on 10.x, but the
