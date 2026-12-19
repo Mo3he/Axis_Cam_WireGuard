@@ -35,6 +35,21 @@
  * Tailscale 2201, ZeroTier 2202, WireGuard 2203, OpenVPN 2204. */
 #define HTTP_PORT 2203
 
+/* Owner-only from creation; fchmod also tightens a file left by an older build. */
+static FILE *fopen_private(const char *path, const char *mode) {
+    int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) return NULL;
+    if (fchmod(fd, 0600) < 0) {
+        int saved_errno = errno;
+        close(fd);
+        errno = saved_errno;
+        return NULL;
+    }
+    FILE *f = fdopen(fd, mode);
+    if (!f) close(fd);
+    return f;
+}
+
 static pid_t wg_pid = -1;
 static guint reload_timer_id = 0;
 
@@ -79,12 +94,16 @@ static void stop_proxy(void) {
     if (wg_pid <= 0)
         return;
 
+    /* The child leads its own process group; signal the whole group so
+     * helper processes never orphan. */
+    kill(-wg_pid, SIGTERM);
     kill(wg_pid, SIGTERM);
 
     /* Poll for up to 3 s so we never block the glib main loop forever. */
     for (int i = 0; i < 30; i++) {
         int status;
         if (waitpid(wg_pid, &status, WNOHANG) == wg_pid) {
+            kill(-wg_pid, SIGKILL);
             wg_pid = -1;
             return;
         }
@@ -92,6 +111,7 @@ static void stop_proxy(void) {
     }
 
     syslog(LOG_WARNING, "wireguard-userspace did not exit in 3 s, sending SIGKILL");
+    kill(-wg_pid, SIGKILL);
     kill(wg_pid, SIGKILL);
     waitpid(wg_pid, NULL, 0);
     wg_pid = -1;
@@ -105,10 +125,12 @@ static void start_proxy(void) {
         return;
     }
     if (pid == 0) {
+        setpgid(0, 0);
         execl(WG_BINARY, "wireguard-userspace", CONFIG_FILE, NULL);
         syslog(LOG_ERR, "execl %s failed: %s", WG_BINARY, strerror(errno));
         _exit(1);
     }
+    setpgid(pid, pid); /* race-free: also set from the parent */
     wg_pid = pid;
     syslog(LOG_INFO, "wireguard-userspace started (pid %d)", wg_pid);
 }
@@ -163,7 +185,7 @@ static void load_config_cache(AXParameter *handle) {
 }
 
 static void write_config_file(void) {
-    FILE *f = fopen(CONFIG_FILE, "w");
+    FILE *f = fopen_private(CONFIG_FILE, "w");
     if (!f) {
         syslog(LOG_ERR, "cannot open config file: %s", strerror(errno));
         return;
@@ -182,7 +204,6 @@ static void write_config_file(void) {
     fprintf(f, "local_forwards=%s\n",      cache_get(&cfg_local_forwards, ""));
     // clang-format on
     fclose(f);
-    chmod(CONFIG_FILE, 0600);
     syslog(LOG_INFO, "config updated (endpoint=%s)", cache_get(&cfg_endpoint, "(empty)"));
 }
 
