@@ -38,7 +38,8 @@
 /* Owner-only from creation; fchmod also tightens a file left by an older build. */
 static FILE *fopen_private(const char *path, const char *mode) {
     int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
-    if (fd < 0) return NULL;
+    if (fd < 0)
+        return NULL;
     if (fchmod(fd, 0600) < 0) {
         int saved_errno = errno;
         close(fd);
@@ -46,7 +47,8 @@ static FILE *fopen_private(const char *path, const char *mode) {
         return NULL;
     }
     FILE *f = fdopen(fd, mode);
-    if (!f) close(fd);
+    if (!f)
+        close(fd);
     return f;
 }
 
