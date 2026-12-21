@@ -130,7 +130,9 @@ settings page shows the camera's **public key** instead. Leave the field blank
 to keep the saved key; click **Remove saved key** to delete it (the tunnel stops
 until a new key is saved). The Preshared Key is hidden the same way: leave it
 blank to keep the saved one, and click **Remove saved preshared key** if the
-server stops using it. This works on devices without `param.cgi` too: the
+server stops using it. A preshared key is 44 characters long; the settings page
+and the app's own API refuse anything else. `param.cgi` saves it as it is, and
+the app log then shows `invalid preshared key`. This works on devices without `param.cgi` too: the
 page falls back to the app's own settings API.
 
 > [!TIP]

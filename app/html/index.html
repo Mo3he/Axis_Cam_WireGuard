@@ -519,22 +519,53 @@
 
     // The camera never sends its keys back; it reports the public key.
     var storedPubkey = '';
+    // null: unknown, the ACAP 3 build has no settings API that tells.
+    var pskSaved = null;
+
+    // Standard base64 of 32 bytes.
+    function isWgKey(text) { return /^[A-Za-z0-9+\/]{43}=$/.test(text); }
+
+    // [Interface] and the first [Peer] of a WireGuard .conf file, names in lower case.
+    function parseConf(txt) {
+        var conf = { interface: {}, peer: {}, peers: 0 }, section = null;
+        txt.split(/\r?\n/).forEach(function(line) {
+            line = line.replace(/#.*/, '').trim();
+            var head = line.match(/^\[(\w+)\]$/);
+            if (head) {
+                var name = head[1].toLowerCase();
+                if (name === 'peer') conf.peers++;
+                section = name === 'interface' ? conf.interface
+                    : name === 'peer' && conf.peers === 1 ? conf.peer : null;
+                return;
+            }
+            var eq = line.indexOf('=');
+            if (!section || eq < 1) return;
+            var key = line.slice(0, eq).trim().toLowerCase();
+            if (!(key in section)) section[key] = line.slice(eq + 1).trim();
+        });
+        return conf;
+    }
+
+    function showPskSaved() {
+        document.getElementById('f-presharedkey').placeholder =
+            pskSaved ? 'Saved (leave blank to keep)' : 'Base64 preshared key';
+        document.getElementById('clear-psk').style.display = pskSaved === false ? 'none' : 'inline-block';
+    }
 
     function loadStoredKey() {
         return fetch(API_URL + '?_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
             .then(function(r) { return r.ok ? r.json() : null; })
             .then(function(obj) {
-                if (!obj) return;
+                if (!obj) throw new Error('no settings API');
                 storedPubkey = obj.PublicKey || '';
                 document.getElementById('f-privatekey').placeholder =
                     obj.PrivateKeySet ? 'Saved (leave blank to keep)' : 'Base64 private key';
                 document.getElementById('clear-key').style.display = obj.PrivateKeySet ? 'inline-block' : 'none';
-                document.getElementById('f-presharedkey').placeholder =
-                    obj.PresharedKeySet ? 'Saved (leave blank to keep)' : 'Base64 preshared key';
-                document.getElementById('clear-psk').style.display = obj.PresharedKeySet ? 'inline-block' : 'none';
+                pskSaved = !!obj.PresharedKeySet;
+                showPskSaved();
                 updatePubkeyDisplay();
             })
-            .catch(function() {});
+            .catch(showPskSaved);
     }
 
     function updatePubkeyDisplay() {
@@ -816,7 +847,11 @@
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: apiBody
             })
-            .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
+            .then(function(r) {
+                if (r.ok) return r.text();
+                // 400 and 500 from the app say what was not saved.
+                return r.text().then(function(txt) { throw r.status === 400 || r.status === 500 ? txt : ''; });
+            })
             .then(function(txt) { return /OK/.test(txt) ? 'OK' : Promise.reject(); });
         });
     }
@@ -856,6 +891,11 @@
     });
 
     saveBtn.addEventListener('click', function() {
+        var newPsk = document.getElementById('f-presharedkey').value.trim();
+        if (newPsk && !isWgKey(newPsk)) {
+            setMsg('Not saved: the preshared key must be 44 characters of base64, ending in "=".', 'err');
+            return;
+        }
         saveBtn.disabled = true;
         setMsg('Saving…');
         var vals = {
@@ -897,18 +937,15 @@
         var reader = new FileReader();
         reader.onload = function(ev) {
             var txt = ev.target.result;
-            function confVal(key) {
-                var m = txt.match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)', 'im'));
-                return m ? m[1].trim() : '';
-            }
-            var pk = confVal('PrivateKey');
-            var addr = confVal('Address');
-            var lp   = confVal('ListenPort');
-            var pub  = confVal('PublicKey');
-            var psk  = confVal('PresharedKey');
-            var ep   = confVal('Endpoint');
-            var aip  = confVal('AllowedIPs');
-            var mtu  = confVal('MTU');
+            var conf = parseConf(txt);
+            var pk   = conf.interface.privatekey;
+            var addr = conf.interface.address;
+            var lp   = conf.interface.listenport;
+            var mtu  = conf.interface.mtu;
+            var pub  = conf.peer.publickey;
+            var psk  = conf.peer.presharedkey || '';
+            var ep   = conf.peer.endpoint;
+            var aip  = conf.peer.allowedips;
 
             if (pk)   document.getElementById('f-privatekey').value  = pk;
             if (addr) document.getElementById('f-clientip').value    = addr;
@@ -920,9 +957,11 @@
             if (mtu)  document.getElementById('f-mtu').value         = mtu;
 
             // A blank field keeps a saved preshared key, which breaks the tunnel if the server uses none.
-            var stalePsk = !psk && clearPskBtn.style.display !== 'none';
-            setMsg('Config imported from ' + file.name + '. Click Save to apply.' +
-                (stalePsk ? ' The file has no preshared key: remove the saved one too.' : ''), 'ok');
+            var note = '';
+            if (conf.peers > 1) note += ' The file has ' + conf.peers + ' peers: only the first one is used.';
+            if (!psk && pskSaved) note += ' The file has no preshared key: remove the saved one too.';
+            if (!psk && pskSaved === null) note += ' The file has no preshared key: if one was saved before, remove it too.';
+            setMsg('Config imported from ' + file.name + '. Click Save to apply.' + note, 'ok');
         };
         reader.readAsText(file);
         e.target.value = '';

@@ -88,6 +88,14 @@ static void ensure_param(AXParameter *handle, const char *name, const char *def,
     if (!ax_parameter_add(handle, name, def, type, &err)) {
         if (err)
             g_error_free(err);
+        err = NULL;
+        gchar *value = NULL;
+        if (!ax_parameter_get(handle, name, &value, &err)) {
+            syslog(LOG_WARNING, "setting %s is missing: %s", name, err ? err->message : "unknown");
+            if (err)
+                g_error_free(err);
+        }
+        g_free(value);
     }
 }
 
@@ -286,11 +294,12 @@ static const char *http_param_names[] = {
     "MTU",
     "LocalForwards"};
 
-static int http_is_known_param(const char *name) {
+/* The setting's own constant name, NULL when there is no such setting. */
+static const char *http_param_name(const char *name) {
     for (size_t i = 0; i < G_N_ELEMENTS(http_param_names); i++)
         if (strcmp(name, http_param_names[i]) == 0)
-            return 1;
-    return 0;
+            return http_param_names[i];
+    return NULL;
 }
 
 static void http_cache_set_by_name(const char *name, const char *value) {
@@ -411,8 +420,16 @@ static gchar *http_url_decode(const char *s, size_t len) {
     return decoded;
 }
 
-/* Apply a urlencoded body of Name=value pairs. Returns the number applied. */
-static int http_apply_settings(const char *body, size_t len) {
+/* Standard base64 of 32 bytes: 43 characters and one "=". */
+static gboolean is_wg_key(const char *text) {
+    return strlen(text) == 44 && text[43] == '=' &&
+           strspn(text, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/") == 43;
+}
+
+/* Apply a urlencoded body of Name=value pairs. Returns the number applied.
+ * With check_only nothing is saved. *bad is set to the last parameter that is
+ * invalid or could not be saved. */
+static int http_apply_settings(const char *body, size_t len, gboolean check_only, const char **bad) {
     int applied = 0;
     size_t start = 0;
     for (size_t i = 0; i <= len; i++) {
@@ -430,7 +447,10 @@ static int http_apply_settings(const char *body, size_t len) {
                         g_free(value);
                         value = clean;
                     }
-                    if (http_is_known_param(name) && g_ax_handle) {
+                    if (check_only) {
+                        if (strcmp(name, "PresharedKey") == 0 && *value && !is_wg_key(value))
+                            *bad = "PresharedKey";
+                    } else if (http_param_name(name) && g_ax_handle) {
                         GError *err = NULL;
                         if (ax_parameter_set(g_ax_handle, name, value, TRUE, &err)) {
                             http_cache_set_by_name(name, value);
@@ -439,6 +459,7 @@ static int http_apply_settings(const char *body, size_t len) {
                             syslog(LOG_WARNING, "http set %s failed: %s", name, err ? err->message : "unknown");
                             if (err)
                                 g_error_free(err);
+                            *bad = http_param_name(name);
                         }
                     }
                     g_free(name);
@@ -532,12 +553,24 @@ static gboolean http_on_incoming(
         size_t body_len = req->len - header_end;
         if (body_len > content_length)
             body_len = content_length;
-        int applied = http_apply_settings(body, body_len);
-        syslog(LOG_INFO, "settings http: applied %d parameter(s)", applied);
-        if (reload_timer_id)
-            g_source_remove(reload_timer_id);
-        reload_timer_id = g_timeout_add(300, debounced_restart, NULL);
-        http_send(out, "200 OK", "text/plain", "OK");
+        const char *bad = NULL;
+        http_apply_settings(body, body_len, TRUE, &bad);
+        if (bad) {
+            http_send(out, "400 Bad Request", "text/plain", "The preshared key must be 44 characters of base64");
+        } else {
+            int applied = http_apply_settings(body, body_len, FALSE, &bad);
+            syslog(LOG_INFO, "settings http: applied %d parameter(s)", applied);
+            if (reload_timer_id)
+                g_source_remove(reload_timer_id);
+            reload_timer_id = g_timeout_add(300, debounced_restart, NULL);
+            if (bad) {
+                gchar *message = g_strdup_printf("Could not save %s", bad);
+                http_send(out, "500 Internal Server Error", "text/plain", message);
+                g_free(message);
+            } else {
+                http_send(out, "200 OK", "text/plain", "OK");
+            }
+        }
     } else {
         http_send(out, "404 Not Found", "text/plain", "Not found");
     }
