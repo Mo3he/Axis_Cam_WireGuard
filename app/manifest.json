@@ -52,6 +52,11 @@
           "type": "string"
         },
         {
+          "name": "PresharedKey",
+          "default": "",
+          "type": "password"
+        },
+        {
           "name": "AllowedIPs",
           "default": "0.0.0.0/0",
           "type": "string"

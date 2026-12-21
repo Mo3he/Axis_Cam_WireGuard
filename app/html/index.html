@@ -330,6 +330,16 @@
     </div>
     <div class="field-grid full">
         <div class="field">
+            <label>Preshared Key <span style="font-weight:400;opacity:0.7">(optional, must match the server)</span></label>
+            <div class="input-wrap">
+                <input type="password" id="f-presharedkey" placeholder="Base64 preshared key" autocomplete="off" spellcheck="false"/>
+                <button class="show-btn" id="show-psk" type="button">show</button>
+            </div>
+            <button class="btn btn-secondary" id="clear-psk" type="button" style="display:none;margin-top:8px;">Remove saved preshared key</button>
+        </div>
+    </div>
+    <div class="field-grid full">
+        <div class="field">
             <label>Endpoint</label>
             <input type="text" id="f-endpoint" placeholder="vpn.example.com:51820" autocomplete="off" spellcheck="false"/>
         </div>
@@ -485,18 +495,17 @@
         autoScroll = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 40;
     });
 
-    // ── Private key visibility toggle ──────────────────────────────────────
-    var keyInput  = document.getElementById('f-privatekey');
-    var showBtn   = document.getElementById('show-key');
-    showBtn.addEventListener('click', function() {
-        if (keyInput.type === 'password') {
-            keyInput.type = 'text';
-            showBtn.textContent = 'hide';
-        } else {
-            keyInput.type = 'password';
-            showBtn.textContent = 'show';
-        }
-    });
+    // ── Key visibility toggles ─────────────────────────────────────────────
+    var showBtn = document.getElementById('show-key');
+    function addShowToggle(btn, input) {
+        btn.addEventListener('click', function() {
+            var hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            btn.textContent = hidden ? 'hide' : 'show';
+        });
+    }
+    addShowToggle(showBtn, document.getElementById('f-privatekey'));
+    addShowToggle(document.getElementById('show-psk'), document.getElementById('f-presharedkey'));
 
     // ── Key pair generation (TweetNaCl.js, X25519 / Curve25519) ────────────
     function rawToB64(bytes) {
@@ -508,7 +517,7 @@
         document.getElementById('pubkey-box').style.display = 'block';
     }
 
-    // The camera never sends its private key back; it reports the public key.
+    // The camera never sends its keys back; it reports the public key.
     var storedPubkey = '';
 
     function loadStoredKey() {
@@ -520,6 +529,9 @@
                 document.getElementById('f-privatekey').placeholder =
                     obj.PrivateKeySet ? 'Saved (leave blank to keep)' : 'Base64 private key';
                 document.getElementById('clear-key').style.display = obj.PrivateKeySet ? 'inline-block' : 'none';
+                document.getElementById('f-presharedkey').placeholder =
+                    obj.PresharedKeySet ? 'Saved (leave blank to keep)' : 'Base64 preshared key';
+                document.getElementById('clear-psk').style.display = obj.PresharedKeySet ? 'inline-block' : 'none';
                 updatePubkeyDisplay();
             })
             .catch(function() {});
@@ -724,6 +736,7 @@
 
     function applyConfig(get) {
         document.getElementById('f-privatekey').value  = '';
+        document.getElementById('f-presharedkey').value = '';
         document.getElementById('f-listenport').value  = get('ListenPort');
         document.getElementById('f-endpoint').value    = get('Endpoint');
         document.getElementById('f-peerpubkey').value  = get('PeerPublicKey');
@@ -826,6 +839,22 @@
         .finally(function() { clearBtn.disabled = false; });
     });
 
+    var clearPskBtn = document.getElementById('clear-psk');
+    clearPskBtn.addEventListener('click', function() {
+        if (!confirm('Remove the saved preshared key? The tunnel only works if the server does not use one for this camera.')) return;
+        clearPskBtn.disabled = true;
+        setMsg('Removing preshared key…');
+        postSettings({ PresharedKey: '' })
+        .then(function() {
+            setMsg('Preshared key removed', 'ok');
+            document.getElementById('f-presharedkey').value = '';
+            startFastPoll();
+            setTimeout(loadStoredKey, 3000);
+        })
+        .catch(function(e) { setMsg('Request failed: ' + (e || 'remove failed'), 'err'); })
+        .finally(function() { clearPskBtn.disabled = false; });
+    });
+
     saveBtn.addEventListener('click', function() {
         saveBtn.disabled = true;
         setMsg('Saving…');
@@ -834,6 +863,7 @@
             ListenPort:         document.getElementById('f-listenport').value.trim(),
             Endpoint:           document.getElementById('f-endpoint').value.trim(),
             PeerPublicKey:      document.getElementById('f-peerpubkey').value.trim(),
+            PresharedKey:       document.getElementById('f-presharedkey').value.trim(),
             AllowedIPs:         document.getElementById('f-allowedips').value.trim(),
             ClientIP:           document.getElementById('f-clientip').value.trim(),
             HTTPProxyPort:      document.getElementById('f-httpproxyport').value.trim() || '8080',
@@ -844,13 +874,15 @@
         };
         // A blank key field keeps the saved key.
         if (!vals.PrivateKey) delete vals.PrivateKey;
+        if (!vals.PresharedKey) delete vals.PresharedKey;
 
         postSettings(vals)
         .then(function() {
             setMsg('Saved — reconnecting…', 'ok');
             startFastPoll();
-            if (vals.PrivateKey) {
+            if (vals.PrivateKey || vals.PresharedKey) {
                 document.getElementById('f-privatekey').value = '';
+                document.getElementById('f-presharedkey').value = '';
                 setTimeout(loadStoredKey, 3000);
             }
         })
@@ -873,6 +905,7 @@
             var addr = confVal('Address');
             var lp   = confVal('ListenPort');
             var pub  = confVal('PublicKey');
+            var psk  = confVal('PresharedKey');
             var ep   = confVal('Endpoint');
             var aip  = confVal('AllowedIPs');
             var mtu  = confVal('MTU');
@@ -881,11 +914,15 @@
             if (addr) document.getElementById('f-clientip').value    = addr;
             if (lp)   document.getElementById('f-listenport').value  = lp;
             if (pub)  document.getElementById('f-peerpubkey').value  = pub;
+            document.getElementById('f-presharedkey').value = psk;
             if (ep)   document.getElementById('f-endpoint').value    = ep;
             if (aip)  document.getElementById('f-allowedips').value  = aip;
             if (mtu)  document.getElementById('f-mtu').value         = mtu;
 
-            setMsg('Config imported from ' + file.name + ' — click Save to apply.', 'ok');
+            // A blank field keeps a saved preshared key, which breaks the tunnel if the server uses none.
+            var stalePsk = !psk && clearPskBtn.style.display !== 'none';
+            setMsg('Config imported from ' + file.name + '. Click Save to apply.' +
+                (stalePsk ? ' The file has no preshared key: remove the saved one too.' : ''), 'ok');
         };
         reader.readAsText(file);
         e.target.value = '';

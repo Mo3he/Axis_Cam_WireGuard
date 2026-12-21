@@ -64,7 +64,8 @@ The app runs entirely in userspace using
 > On the ACAP 3 build the settings page cannot show the public key of a saved
 > private key, and has no **Remove saved key** button. Copy the public key when
 > you generate or paste the key. To remove a saved key, set
-> `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`.
+> `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`; the same
+> goes for a saved preshared key (`root.wireguardconfig.PresharedKey`).
 >
 > **aarch64 cameras on AXIS OS 10.x:** no package fits. The ACAP 3 build is
 > armv7hf only, and the settings page of the ACAP 4 package needs AXIS OS 11.8
@@ -114,6 +115,7 @@ Open the app's settings page in the camera web UI and fill in:
 | **Listen Port** | Local UDP port (default: `51820`) |
 | **Endpoint** | WireGuard server address and port, e.g. `vpn.example.com:51820` |
 | **Peer Public Key** | Public key of your WireGuard server |
+| **Preshared Key** | Optional extra key shared with the server for this camera (`wg genpsk`). It must be the same on both sides. Empty by default: no preshared key |
 | **Allowed IPs** | Routes to send through the VPN (default: `0.0.0.0/0` for all traffic) |
 | **Client IP** | This camera's IP address on the VPN network, e.g. `10.0.0.2/24` |
 | **HTTP Proxy Port** | Port for the HTTP CONNECT proxy on localhost (default: `8080`) |
@@ -126,7 +128,9 @@ The Private Key field appears blank when you revisit the settings: the key never
 leaves the camera, and neither `param.cgi` nor the app's API returns it. The
 settings page shows the camera's **public key** instead. Leave the field blank
 to keep the saved key; click **Remove saved key** to delete it (the tunnel stops
-until a new key is saved). This works on devices without `param.cgi` too: the
+until a new key is saved). The Preshared Key is hidden the same way: leave it
+blank to keep the saved one, and click **Remove saved preshared key** if the
+server stops using it. This works on devices without `param.cgi` too: the
 page falls back to the app's own settings API.
 
 > [!TIP]
@@ -154,6 +158,8 @@ wg genkey | tee camera-private.key | wg pubkey > camera-public.key
 [Peer]
 PublicKey = <camera-public.key contents>
 AllowedIPs = 10.0.0.2/32
+# Optional: the output of "wg genpsk", also saved as Preshared Key in the app
+# PresharedKey = <base64>
 ```
 
 ## Config API
@@ -178,10 +184,11 @@ root.wireguardconfig.ClientIP=10.0.0.2/24
 root.wireguardconfig.Endpoint=vpn.example.com:51820
 root.wireguardconfig.ListenPort=51820
 root.wireguardconfig.PeerPublicKey=<base64>
+root.wireguardconfig.PresharedKey=******
 root.wireguardconfig.PrivateKey=******
 ```
 
-The private key is listed as `******`. On the ACAP 4 build, the camera's public
+The private key and the preshared key are listed as `******`. On the ACAP 4 build, the camera's public
 key is available from
 `https://<camera-ip>/local/wireguardconfig/api/settings` (`PublicKey`).
 
@@ -215,6 +222,7 @@ curl --digest -u "$USER:$PASS" \
   --data-urlencode 'action=update' \
   --data-urlencode "root.wireguardconfig.PrivateKey=$(get PrivateKey)" \
   --data-urlencode "root.wireguardconfig.PeerPublicKey=$(get PublicKey)" \
+  --data-urlencode "root.wireguardconfig.PresharedKey=$(get PresharedKey)" \
   --data-urlencode "root.wireguardconfig.Endpoint=$(get Endpoint)" \
   --data-urlencode "root.wireguardconfig.ClientIP=$(get Address)" \
   --data-urlencode "root.wireguardconfig.AllowedIPs=$(get AllowedIPs)" \

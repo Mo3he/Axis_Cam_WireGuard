@@ -61,6 +61,7 @@ static char *cfg_private_key = NULL;
 static char *cfg_listen_port = NULL;
 static char *cfg_endpoint = NULL;
 static char *cfg_peer_pub_key = NULL;
+static char *cfg_preshared_key = NULL;
 static char *cfg_allowed_ips = NULL;
 static char *cfg_client_ip = NULL;
 static char *cfg_http_proxy_port = NULL;
@@ -82,9 +83,9 @@ static const char *cache_get(char **field, const char *fallback) {
 
 /* In-place upgrades don't always register new manifest params (param.cgi then
  * rejects the whole save); ax_parameter_add fails harmlessly if it exists. */
-static void ensure_param(AXParameter *handle, const char *name, const char *def) {
+static void ensure_param(AXParameter *handle, const char *name, const char *def, const char *type) {
     GError *err = NULL;
-    if (!ax_parameter_add(handle, name, def, "string", &err)) {
+    if (!ax_parameter_add(handle, name, def, type, &err)) {
         if (err)
             g_error_free(err);
     }
@@ -175,6 +176,7 @@ static void load_config_cache(AXParameter *handle) {
     LOAD("ListenPort",         cfg_listen_port)
     LOAD("Endpoint",           cfg_endpoint)
     LOAD("PeerPublicKey",      cfg_peer_pub_key)
+    LOAD("PresharedKey",       cfg_preshared_key)
     LOAD("AllowedIPs",         cfg_allowed_ips)
     LOAD("ClientIP",           cfg_client_ip)
     LOAD("HTTPProxyPort",      cfg_http_proxy_port)
@@ -197,6 +199,7 @@ static void write_config_file(void) {
     fprintf(f, "listen_port=%s\n",         cache_get(&cfg_listen_port,  "51820"));
     fprintf(f, "endpoint=%s\n",            cache_get(&cfg_endpoint,     ""));
     fprintf(f, "peer_public_key=%s\n",     cache_get(&cfg_peer_pub_key, ""));
+    fprintf(f, "preshared_key=%s\n",       cache_get(&cfg_preshared_key, ""));
     fprintf(f, "allowed_ips=%s\n",         cache_get(&cfg_allowed_ips,  "0.0.0.0/0"));
     fprintf(f, "client_ip=%s\n",           cache_get(&cfg_client_ip,    "10.0.0.2/24"));
     fprintf(f, "http_proxy_port=%s\n",     cache_get(&cfg_http_proxy_port, "8080"));
@@ -228,6 +231,11 @@ static gboolean debounced_restart(gpointer G_GNUC_UNUSED data) {
     return G_SOURCE_REMOVE;
 }
 
+/* Secrets are never logged or returned by the settings API. */
+static bool is_secret_param(const char *name) {
+    return strcmp(name, "PrivateKey") == 0 || strcmp(name, "PresharedKey") == 0;
+}
+
 static void parameter_changed(const gchar *name, const gchar *value, gpointer G_GNUC_UNUSED handle_void_ptr) {
     /* Match on the last component only: the prefix casing varies by firmware. */
     const char *dot = strrchr(name, '.');
@@ -235,7 +243,7 @@ static void parameter_changed(const gchar *name, const gchar *value, gpointer G_
 
     /* axparameter fires this for every param on any save, so a secret here would be logged on each save. */
     const char *shown = value ? value : "(null)";
-    if (value && strcmp(short_name, "PrivateKey") == 0)
+    if (value && is_secret_param(short_name))
         shown = *value ? "(set)" : "(empty)";
     syslog(LOG_INFO, "parameter changed: %s value=%s (raw name: %s)", short_name, shown, name);
 
@@ -244,6 +252,7 @@ static void parameter_changed(const gchar *name, const gchar *value, gpointer G_
     else if (strcmp(short_name, "ListenPort")         == 0) cache_set(&cfg_listen_port,      value);
     else if (strcmp(short_name, "Endpoint")           == 0) cache_set(&cfg_endpoint,         value);
     else if (strcmp(short_name, "PeerPublicKey")      == 0) cache_set(&cfg_peer_pub_key,     value);
+    else if (strcmp(short_name, "PresharedKey")       == 0) cache_set(&cfg_preshared_key,    value);
     else if (strcmp(short_name, "AllowedIPs")         == 0) cache_set(&cfg_allowed_ips,      value);
     else if (strcmp(short_name, "ClientIP")           == 0) cache_set(&cfg_client_ip,        value);
     else if (strcmp(short_name, "HTTPProxyPort")      == 0) cache_set(&cfg_http_proxy_port,  value);
@@ -268,6 +277,7 @@ static const char *http_param_names[] = {
     "ListenPort",
     "Endpoint",
     "PeerPublicKey",
+    "PresharedKey",
     "AllowedIPs",
     "ClientIP",
     "HTTPProxyPort",
@@ -292,6 +302,8 @@ static void http_cache_set_by_name(const char *name, const char *value) {
         cache_set(&cfg_endpoint, value);
     else if (strcmp(name, "PeerPublicKey") == 0)
         cache_set(&cfg_peer_pub_key, value);
+    else if (strcmp(name, "PresharedKey") == 0)
+        cache_set(&cfg_preshared_key, value);
     else if (strcmp(name, "AllowedIPs") == 0)
         cache_set(&cfg_allowed_ips, value);
     else if (strcmp(name, "ClientIP") == 0)
@@ -347,10 +359,15 @@ static gchar *http_build_settings_json(void) {
         }
         if (i)
             g_string_append_c(out, ',');
-        /* The private key never leaves the camera: report whether one is set,
-         * and the public key wireguard-userspace derived from it. */
-        if (strcmp(http_param_names[i], "PrivateKey") == 0) {
-            g_string_append_printf(out, "\"PrivateKey\":\"\",\"PrivateKeySet\":%s", (val && *val) ? "true" : "false");
+        /* Secrets never leave the camera: report whether one is set, and for the
+         * private key the public key wireguard-userspace derived from it. */
+        if (is_secret_param(http_param_names[i])) {
+            g_string_append_printf(
+                out,
+                "\"%s\":\"\",\"%sSet\":%s",
+                http_param_names[i],
+                http_param_names[i],
+                (val && *val) ? "true" : "false");
             g_free(val);
             continue;
         }
@@ -577,7 +594,8 @@ int main(void) {
     param_lines_watch(handle);
     g_ax_handle = handle;
 
-    ensure_param(handle, "LocalForwards", "");
+    ensure_param(handle, "LocalForwards", "", "string");
+    ensure_param(handle, "PresharedKey", "", "password");
 
     load_config_cache(handle);
     write_config_file();
@@ -588,6 +606,7 @@ int main(void) {
         "ListenPort",
         "Endpoint",
         "PeerPublicKey",
+        "PresharedKey",
         "AllowedIPs",
         "ClientIP",
         "HTTPProxyPort",

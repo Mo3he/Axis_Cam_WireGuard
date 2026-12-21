@@ -107,3 +107,53 @@ func TestWritePublicKeyDerivesTheKeyAndRemovesItWhenInvalid(t *testing.T) {
 		t.Fatalf("stale public key left for an invalid private key: %v", err)
 	}
 }
+
+func TestPresharedKeyFromConfigToUAPI(t *testing.T) {
+	key := func(b byte) string {
+		return base64.StdEncoding.EncodeToString([]byte(strings.Repeat(string([]byte{b}), 32)))
+	}
+	psk := key(3)
+	tests := []struct {
+		name, line, want, wantErr string
+	}{
+		{name: "set", line: "preshared_key=" + psk, want: "preshared_key=" + strings.Repeat("03", 32) + "\n"},
+		{name: "empty", line: "preshared_key="},
+		{name: "missing line", line: ""},
+		{name: "not base64", line: "preshared_key=not-a-key", wantErr: "invalid preshared key"},
+		{name: "wrong length", line: "preshared_key=c2hvcnQ=", wantErr: "5 bytes, want 32"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.txt")
+			text := "private_key=" + key(1) + "\npeer_public_key=" + key(2) + "\n" + tc.line + "\n"
+			if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			cfg, err := loadConfig(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			uapi, err := buildUAPI(cfg)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("error %v, want %q", err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want == "" {
+				if strings.Contains(uapi, "preshared_key") {
+					t.Fatalf("preshared_key sent without a key: %q", uapi)
+				}
+				return
+			}
+			// A peer setting applies to the public_key line before it.
+			peer := "public_key=" + strings.Repeat("02", 32) + "\n"
+			if !strings.Contains(uapi, peer+tc.want) {
+				t.Fatalf("UAPI %q has no %q after the peer", uapi, tc.want)
+			}
+		})
+	}
+}
