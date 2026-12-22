@@ -30,7 +30,7 @@ RUN sed -i "s/VER_MAJOR/$APPMAJORVERSION/g;s/VER_MINOR/$APPMINORVERSION/g;s/VER_
 
 # ACAP 3 firmware expects the settings page at the app root, not in html/
 # hadolint ignore=DL3059
-RUN cp html/index.html index.html
+RUN cp html/index.html html/style.css html/page.js .
 
 # The _acap3 suffix keeps it from clashing with the ACAP 4 armv7hf package.
 RUN . /opt/axis/acapsdk/environment-setup* && \

@@ -23,6 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - A setting changed through the camera's own API (`param.cgi`) in the moment the
   app starts is now used about 5 seconds later. Before, the app could miss it
   and work with the old value until its next restart.
+- New look for the app's page, like Event Engine and the camera's own pages: a
+  menu on the left (Settings, Connection, Log), the state of the tunnel always
+  at the top, and a layout for phones. All settings and functions are the same.
 
 ## 1.2.21 - 2026-11-29
 
