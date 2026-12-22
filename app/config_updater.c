@@ -523,8 +523,7 @@ static gboolean http_on_incoming(
 
     if (is_post && !has_action_header(req->str, (gsize)header_end)) {
         syslog(LOG_WARNING, "rejected POST without %s header", ACTION_HEADER);
-        http_send(out, "403 Forbidden", "application/json",
-                  "{\"error\":\"missing " ACTION_HEADER " header\"}");
+        http_send(out, "403 Forbidden", "application/json", "{\"error\":\"missing " ACTION_HEADER " header\"}");
     } else if (is_settings && is_get) {
         gchar *json = http_build_settings_json();
         http_send(out, "200 OK", "application/json", json);
