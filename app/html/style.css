@@ -152,6 +152,8 @@ label.btn input[type=file] { position: absolute; inset: 0; width: 100%; opacity:
 .state.connecting .dot { background: var(--warning); }
 .state.disconnected .dot { background: var(--danger); }
 .state .text { font-weight: 600; color: var(--text); }
+header .state { min-width: 0; }
+header .state .text { overflow: hidden; text-overflow: ellipsis; }
 
 dl.facts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin: 0; }
 .facts > div { display: contents; }
@@ -230,6 +232,7 @@ body.single { grid-template-columns: minmax(0, 1fr); }
   nav a.source { margin-top: 0; }
   .page { grid-column: 1; padding: 18px 14px 32px; }
   .toolbar.sticky { position: static; }
+  .state .time { display: none; }
   .row, dl.facts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .row > .field { grid-column: 1; grid-row: auto; margin-top: 4px; }
   .facts dt { padding-bottom: 0; }

@@ -26,14 +26,17 @@
 
 /* The menu: each entry shows one <section class="view"> of the page. The address
  * keeps it (index.html#log), so reload, back and links work. Without one the first
- * view opens, or the one given to openFirst(), for an app that is not set up yet. */
-let openFirst = () => {};
+ * view opens, or the one given to openFirst(), for an app that is not set up yet.
+ * openView() goes to a view. */
+let firstView = '';
+let openFirst = (name) => { firstView = name; };
+let openView = (name) => { location.hash = '#' + name; };
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const views = [...document.querySelectorAll('.view')];
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
   const named = (name) => views.find((view) => view.dataset.view === name);
-  let first = views[0];
+  let first = named(firstView) || views[0];
   let shown = null;
   const show = () => {
     const wanted = named(location.hash.slice(1)) || first;
@@ -49,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     wanted.dispatchEvent(new Event('viewshown'));
   };
   openFirst = (name) => { first = named(name) || first; show(); };
+  openView = (name) => { location.hash = '#' + name; show(); };
   addEventListener('hashchange', show);
   show();
 });
