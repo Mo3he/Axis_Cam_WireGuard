@@ -25,13 +25,20 @@
 })();
 
 /* The menu: each entry shows one <section class="view"> of the page. The address
- * keeps it (index.html#log), so reload, back and links work. */
+ * keeps it (index.html#log), so reload, back and links work. Without one the first
+ * view opens, or the one given to openFirst(), for an app that is not set up yet. */
+let openFirst = () => {};
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
   const views = [...document.querySelectorAll('.view')];
   const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  const named = (name) => views.find((view) => view.dataset.view === name);
+  let first = views[0];
+  let shown = null;
   const show = () => {
-    const wanted = views.find((view) => '#' + view.dataset.view === location.hash) || views[0];
+    const wanted = named(location.hash.slice(1)) || first;
+    if (wanted === shown) return;
+    shown = wanted;
     views.forEach((view) => { view.hidden = view !== wanted; });
     links.forEach((link) => {
       const on = link.hash === '#' + wanted.dataset.view;
@@ -41,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scrollTo(0, 0);
     wanted.dispatchEvent(new Event('viewshown'));
   };
+  openFirst = (name) => { first = named(name) || first; show(); };
   addEventListener('hashchange', show);
   show();
 });

@@ -27,8 +27,8 @@
     <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
   </header>
   <nav>
-    <a href="#settings" data-icon="settings">Settings</a>
     <a href="#connection" data-icon="connection">Connection</a>
+    <a href="#settings" data-icon="settings">Settings</a>
     <a href="#log" data-icon="log">Log</a>
     <a href="https://github.com/Mo3he/Axis_Cam_WireGuard" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
   </nav>
@@ -39,7 +39,21 @@
     <a id="update-link" href="https://github.com/Mo3he/Axis_Cam_WireGuard/releases/latest" target="_blank" rel="noopener">Download</a>
   </div>
 
-  <section class="view" data-view="settings">
+  <section class="view" data-view="connection">
+    <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
+    <div class="toolbar"><button id="check-update-btn" type="button">Check for Updates</button></div>
+    <div class="card" id="info-card" style="display:none">
+      <dl class="facts">
+        <div><dt>WireGuard IP</dt><dd id="d-clientip">-</dd></div>
+        <div><dt>Endpoint</dt><dd id="d-endpoint">-</dd></div>
+        <div><dt>HTTP / HTTPS Proxy<small>Set in System → Network → Global proxies and System → MQTT</small></dt><dd id="d-http">-</dd></div>
+        <div><dt>SOCKS5 Proxy<small>For third-party ACAP apps that support SOCKS5</small></dt><dd id="d-socks">-</dd></div>
+      </dl>
+    </div>
+    <div class="card empty" id="info-none">The addresses show here when the tunnel is connected. The <a href="#log">log</a> shows what the app is doing.</div>
+  </section>
+
+  <section class="view" data-view="settings" hidden>
     <div class="title"><h1>Settings</h1><span class="sub">The camera as a WireGuard client</span></div>
     <div class="toolbar">
       <button class="primary" id="save-btn">Save</button>
@@ -56,11 +70,11 @@
         <div class="field">
           <div class="with-button">
             <input type="password" id="f-privatekey" placeholder="Base64 private key" autocomplete="off" spellcheck="false">
-            <button id="show-key" type="button">show</button>
+            <button id="show-key" type="button">Show</button>
           </div>
           <div id="pubkey-box" style="display:none">
             <div class="help">Camera Public Key (give this to your server)</div>
-            <div class="with-button"><span class="mono" id="pubkey-value"></span><button id="copy-pubkey" type="button">copy</button></div>
+            <div class="with-button"><span class="mono" id="pubkey-value"></span><button id="copy-pubkey" type="button">Copy</button></div>
           </div>
           <button class="danger" id="clear-key" type="button" style="display:none">Remove saved key</button>
         </div>
@@ -100,7 +114,7 @@
         <div class="field">
           <div class="with-button">
             <input type="password" id="f-presharedkey" placeholder="Base64 preshared key" autocomplete="off" spellcheck="false">
-            <button id="show-psk" type="button">show</button>
+            <button id="show-psk" type="button">Show</button>
           </div>
           <button class="danger" id="clear-psk" type="button" style="display:none">Remove saved preshared key</button>
         </div>
@@ -135,20 +149,6 @@
         <div class="field"><input type="text" id="f-localforwards" placeholder="udp:5514:10.0.0.1:514" autocomplete="off" spellcheck="false"></div>
       </div>
     </div>
-  </section>
-
-  <section class="view" data-view="connection" hidden>
-    <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
-    <div class="toolbar"><button id="check-update-btn" type="button">Check for Updates</button></div>
-    <div class="card" id="info-card" style="display:none">
-      <dl class="facts">
-        <div><dt>WireGuard IP</dt><dd id="d-clientip">-</dd></div>
-        <div><dt>Endpoint</dt><dd id="d-endpoint">-</dd></div>
-        <div><dt>HTTP / HTTPS Proxy<small>Set in System → Network → Global proxies and System → MQTT</small></dt><dd id="d-http">-</dd></div>
-        <div><dt>SOCKS5 Proxy<small>For third-party ACAP apps that support SOCKS5</small></dt><dd id="d-socks">-</dd></div>
-      </dl>
-    </div>
-    <div class="card empty" id="info-none">The addresses show here when the tunnel is connected.</div>
   </section>
 
   <section class="view" data-view="log" hidden>
@@ -190,7 +190,7 @@
         btn.addEventListener('click', function() {
             var hidden = input.type === 'password';
             input.type = hidden ? 'text' : 'password';
-            btn.textContent = hidden ? 'hide' : 'show';
+            btn.textContent = hidden ? 'Hide' : 'Show';
         });
     }
     addShowToggle(showBtn, document.getElementById('f-privatekey'));
@@ -278,7 +278,7 @@
         var kp = nacl.box.keyPair();
         document.getElementById('f-privatekey').value = rawToB64(kp.secretKey);
         document.getElementById('f-privatekey').type  = 'password';
-        showBtn.textContent = 'show';
+        showBtn.textContent = 'Show';
         showPubkeyBox(rawToB64(kp.publicKey));
     });
 
@@ -290,8 +290,8 @@
         if (!val) return;
         var btn = document.getElementById('copy-pubkey');
         function done() {
-            btn.textContent = 'copied!';
-            setTimeout(function() { btn.textContent = 'copy'; }, 1500);
+            btn.textContent = 'Copied';
+            setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
         }
         function fallback() {
             var ta = document.createElement('textarea');
@@ -460,6 +460,7 @@
         document.getElementById('f-presharedkey').value = '';
         document.getElementById('f-listenport').value  = get('ListenPort');
         document.getElementById('f-endpoint').value    = get('Endpoint');
+        if (!get('Endpoint')) openFirst('settings');
         document.getElementById('f-peerpubkey').value  = get('PeerPublicKey');
         document.getElementById('f-allowedips').value  = get('AllowedIPs');
         document.getElementById('f-clientip').value    = get('ClientIP');
