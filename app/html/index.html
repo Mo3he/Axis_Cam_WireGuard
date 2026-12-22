@@ -800,7 +800,7 @@
             return fetch(API_URL, {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-WireGuard-Action': 'save' },
                 body: apiBody
             })
             .then(function(r) { return r.ok ? r.text() : Promise.reject(); })

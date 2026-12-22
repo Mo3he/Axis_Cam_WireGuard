@@ -448,6 +448,21 @@ static size_t http_content_length(const char *hdr, size_t hlen) {
     return 0;
 }
 
+/* Required on every POST. HTML forms cannot set custom headers, and a
+ * cross-origin fetch that does needs a CORS preflight, which the camera's web
+ * server rejects, so other sites cannot change settings with an admin's
+ * session. */
+#define ACTION_HEADER "X-WireGuard-Action"
+
+static gboolean has_action_header(const char *headers, gsize length) {
+    gchar *lower = g_ascii_strdown(headers, (gssize)length);
+    gchar *wanted = g_ascii_strdown("\r\n" ACTION_HEADER ":", -1);
+    gboolean found = strstr(lower, wanted) != NULL;
+    g_free(wanted);
+    g_free(lower);
+    return found;
+}
+
 static void http_send(GOutputStream *out, const char *status, const char *ctype, const char *body) {
     gchar *resp = g_strdup_printf(
         "HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n"
@@ -506,7 +521,11 @@ static gboolean http_on_incoming(
             is_settings = 1;
     }
 
-    if (is_settings && is_get) {
+    if (is_post && !has_action_header(req->str, (gsize)header_end)) {
+        syslog(LOG_WARNING, "rejected POST without %s header", ACTION_HEADER);
+        http_send(out, "403 Forbidden", "application/json",
+                  "{\"error\":\"missing " ACTION_HEADER " header\"}");
+    } else if (is_settings && is_get) {
         gchar *json = http_build_settings_json();
         http_send(out, "200 OK", "application/json", json);
         g_free(json);
