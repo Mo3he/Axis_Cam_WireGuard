@@ -106,6 +106,7 @@ nav a.source { margin-top: auto; font-size: 12.5px; color: var(--muted); }
 nav a[data-icon="settings"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h9v2H3zM16 6h5v2h-5zM3 16h5v2H3zM12 16h9v2h-9zM12 4h3v6h-3zM8 14h3v6H8z'/%3E%3C/svg%3E"); }
 nav a[data-icon="connection"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9a13 13 0 0 1 18 0l-1.4 1.4a11 11 0 0 0-15.2 0zm3 3a8.6 8.6 0 0 1 12 0l-1.4 1.4a6.6 6.6 0 0 0-9.2 0zm3 3a4.3 4.3 0 0 1 6 0l-3 3z'/%3E%3C/svg%3E"); }
 nav a[data-icon="log"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5h16v2H4zM4 9h16v2H4zM4 13h11v2H4zM4 17h11v2H4z'/%3E%3C/svg%3E"); }
+nav a[data-icon="peers"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM1 20c0-4 3.5-6 8-6s8 2 8 6zM16 4.5a3.6 3.6 0 0 1 0 7zM18.5 20h4.5c0-3.200-2-5.200-5-5.800 1 1.5.5 3 .5 5.800z'/%3E%3C/svg%3E"); }
 nav a[data-icon="source"] { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 6.6 3.2 12l5.4 5.4L10 16l-4-4 4-4zM15.4 6.6 14 8l4 4-4 4 1.4 1.4 5.4-5.4z'/%3E%3C/svg%3E"); }
 
 .page { grid-column: 2; min-width: 0; width: 100%; max-width: 1472px; margin: 0 auto; padding: 24px 36px 40px; }
@@ -147,10 +148,10 @@ label.btn input[type=file] { position: absolute; inset: 0; width: 100%; opacity:
 
 /* --- what the app is doing now: in the header, on every view --- */
 .state { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
-.state .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-.state.connected .dot { background: var(--success); }
-.state.connecting .dot { background: var(--warning); }
-.state.disconnected .dot { background: var(--danger); }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.ok, .state.connected .dot { background: var(--success); }
+.dot.warn, .state.connecting .dot { background: var(--warning); }
+.dot.bad, .state.disconnected .dot { background: var(--danger); }
 .state .text { font-weight: 600; color: var(--text); }
 header .state { min-width: 0; }
 header .state .text { overflow: hidden; text-overflow: ellipsis; }
@@ -172,6 +173,8 @@ dl.facts { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); 
 .log-line .msg-ok { color: var(--success); }
 .log-line .msg-info { color: var(--signal); }
 
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
 
 /* --- controls --- */
