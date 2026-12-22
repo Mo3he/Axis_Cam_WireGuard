@@ -7,17 +7,12 @@
 <link rel="stylesheet" href="style.css">
 <script src="page.js"></script>
 <style>
-  .toolbar { position: sticky; top: var(--header-h); z-index: 50; background: var(--bg); padding: 8px 0; margin: -8px 0 4px; }
-  .toolbar label.btn { position: relative; }
-  .toolbar label.btn:focus-within { outline: 2px solid var(--signal); outline-offset: 1px; }
-  #conf-file { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-  .cfg-msg { flex: 1 1 200px; font-size: 12.5px; color: var(--muted); }
   #pubkey-box { margin-top: 10px; }
   #pubkey-value { flex: 1; align-self: center; overflow-wrap: anywhere; }
   #clear-key, #clear-psk { margin-top: 10px; }
   .update-banner { display: none; }
   .update-banner.visible { display: block; }
-  @media (max-width: 860px) { .toolbar { position: static; } #status-time { display: none; } }
+  @media (max-width: 860px) { #status-time { display: none; } }
 </style>
 </head>
 <body>
@@ -55,11 +50,11 @@
 
   <section class="view" data-view="settings" hidden>
     <div class="title"><h1>Settings</h1><span class="sub">The camera as a WireGuard client</span></div>
-    <div class="toolbar">
+    <div class="toolbar sticky">
       <button class="primary" id="save-btn">Save</button>
       <button id="gen-btn" type="button">Generate Keys</button>
       <label class="btn">Import .conf<input type="file" id="conf-file" accept=".conf"></label>
-      <div class="cfg-msg" id="cfg-msg" role="status"></div>
+      <div class="msg" id="cfg-msg" role="status"></div>
     </div>
 
     <div class="card">
@@ -501,7 +496,7 @@
 
     function setMsg(txt, cls) {
         cfgMsg.textContent = txt;
-        cfgMsg.className   = 'cfg-msg ' + (cls || '');
+        cfgMsg.className   = 'msg ' + (cls || '');
     }
 
     var fastPollTimer = null;

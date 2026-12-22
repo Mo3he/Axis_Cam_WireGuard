@@ -118,6 +118,12 @@ a { color: var(--signal); }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
 .card.flush { padding: 0; overflow-x: auto; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.toolbar.sticky { position: sticky; top: var(--header-h); z-index: 50; background: var(--bg); padding: 8px 0; margin: -8px 0 4px; }
+.msg { flex: 1 1 200px; font-size: 12.5px; color: var(--muted); }
+/* A button that opens a file: a label.btn with the file field in it. */
+label.btn { position: relative; }
+label.btn:focus-within { outline: 2px solid var(--signal); outline-offset: 1px; }
+label.btn input[type=file] { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 #status { margin-left: auto; font-size: 12.5px; min-height: 18px; color: var(--muted); }
 #status.ok, .ok { color: var(--success); }
 #status.err, .err { color: var(--danger); }
@@ -197,7 +203,8 @@ input, select, textarea {
   border-radius: var(--radius);
 }
 input[type=checkbox] { accent-color: var(--signal); width: 15px; height: 15px; vertical-align: -3px; margin: 0 5px 0 0; }
-input[type=text], input[type=password] { width: 100%; }
+input[type=text], input[type=password], input[type=number], input[type=url], textarea, .row select { width: 100%; }
+textarea { min-height: 160px; resize: vertical; font-family: var(--mono); font-size: 12.5px; }
 input:user-invalid { border-color: var(--danger); }
 input:disabled, select:disabled, textarea:disabled { background: var(--surface2); color: var(--muted); border-color: var(--border); }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
@@ -222,6 +229,7 @@ body.single { grid-template-columns: minmax(0, 1fr); }
   nav a.active { border-bottom-color: var(--signal); }
   nav a.source { margin-top: 0; }
   .page { grid-column: 1; padding: 18px 14px 32px; }
+  .toolbar.sticky { position: static; }
   .row, dl.facts { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .row > .field { grid-column: 1; grid-row: auto; margin-top: 4px; }
   .facts dt { padding-bottom: 0; }
