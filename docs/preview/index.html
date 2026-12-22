@@ -1,444 +1,152 @@
 <!DOCTYPE html>
-<html lang="en" data-preview-app="wireguard">
+<html lang="en" data-preview-app="wireguard"
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WireGuard VPN</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src data:; media-src 'none'; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="style.css">
 <script src="mock.js"></script>
+<script src="page.js"></script>
+<script src="menu.js"></script>
 <style>
-    :root {
-        --bg: #0f1117;
-        --surface: #181b23;
-        --surface2: #1e2230;
-        --border: #262a35;
-        --text: #e4e6ed;
-        --muted: #8b8fa3;
-        --accent: #7c221f;
-        --green: #22c55e;
-        --yellow: #f59e0b;
-        --red: #ef4444;
-        --radius: 10px;
-        --mono: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
-    }
-    html[data-theme="light"] {
-        --bg: #f5f6f8;
-        --surface: #ffffff;
-        --surface2: #f0f1f4;
-        --border: #e0e3e8;
-        --text: #1a1a2e;
-        --muted: #6b7084;
-        --accent: #5e1917;
-        --green: #16a34a;
-        --yellow: #d97706;
-        --red: #dc2626;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        padding: 20px;
-        font-size: 14px;
-        max-width: 720px;
-        margin: 0 auto;
-        line-height: 1.5;
-    }
-    .header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-    }
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    .header h1 { font-size: 18px; font-weight: 700; }
-    .theme-btn {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        color: var(--muted);
-        cursor: pointer;
-        border-radius: 8px;
-        padding: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .theme-btn:hover { color: var(--text); border-color: var(--muted); }
-    .theme-btn svg { width: 16px; height: 16px; }
-
-    .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 20px;
-        margin-bottom: 14px;
-    }
-    .card-title {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.6px;
-        color: var(--muted);
-        margin-bottom: 14px;
-    }
-
-    .field-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-bottom: 12px;
-    }
-    .field-grid.full { grid-template-columns: 1fr; }
-    .field label {
-        display: block;
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: var(--muted);
-        margin-bottom: 4px;
-    }
-    .field .input-wrap { position: relative; }
-    .field input {
-        width: 100%;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        color: var(--text);
-        font-family: var(--mono);
-        font-size: 12px;
-        padding: 8px 10px;
-        outline: none;
-        transition: border-color 0.15s;
-    }
-    .field input:focus { border-color: var(--accent); }
-    .field input::placeholder { color: var(--muted); }
-    .show-btn {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        color: var(--muted);
-        cursor: pointer;
-        font-size: 11px;
-        padding: 2px 4px;
-    }
-    .show-btn:hover { color: var(--text); }
-    .pubkey-box {
-        display: none;
-        margin-top: 8px;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 8px 10px;
-        font-family: var(--mono);
-        font-size: 12px;
-        word-break: break-all;
-        position: relative;
-    }
-    .pubkey-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 3px; }
-    .pubkey-value { color: var(--text); padding-right: 44px; }
-    .copy-btn {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: none;
-        border: none;
-        color: var(--muted);
-        cursor: pointer;
-        font-size: 11px;
-        padding: 2px 4px;
-    }
-    .copy-btn:hover { color: var(--accent); }
-
-    .btn-row {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-    }
-    .btn {
-        background: var(--accent);
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        padding: 8px 16px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        white-space: nowrap;
-        transition: opacity 0.15s;
-    }
-    .btn:hover { opacity: 0.85; }
-    .btn:disabled { opacity: 0.5; cursor: default; }
-    .btn-secondary {
-        background: var(--surface2);
-        color: var(--text);
-        border: 1px solid var(--border);
-    }
-    .btn-secondary:hover { border-color: var(--muted); }
-
-    .cfg-msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
-    .cfg-msg.ok  { color: var(--green); }
-    .cfg-msg.err { color: var(--red); }
-
-    .status-banner {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 16px;
-        border-radius: 8px;
-        margin-bottom: 14px;
-    }
-    .status-banner.connected    { background: rgba(34,197,94,0.1);  border: 1px solid rgba(34,197,94,0.2); }
-    .status-banner.connecting   { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
-    .status-banner.disconnected { background: rgba(239,68,68,0.1);  border: 1px solid rgba(239,68,68,0.2); }
-    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .status-banner.connected    .dot { background: var(--green);  box-shadow: 0 0 0 3px rgba(34,197,94,0.2); }
-    .status-banner.connecting   .dot { background: var(--yellow); box-shadow: 0 0 0 3px rgba(245,158,11,0.2); animation: pulse 1.5s infinite; }
-    .status-banner.disconnected .dot { background: var(--red);    box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-    .status-text { font-size: 14px; font-weight: 600; }
-    .status-banner.connected    .status-text { color: var(--green); }
-    .status-banner.connecting   .status-text { color: var(--yellow); }
-    .status-banner.disconnected .status-text { color: var(--red); }
-    .status-time { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--mono); }
-
-    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .info-item { background: var(--surface2); border-radius: 8px; padding: 12px 14px; }
-    .info-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 4px; }
-    .info-value { font-size: 13px; font-weight: 600; font-family: var(--mono); word-break: break-all; }
-    .info-value.dim { color: var(--muted); font-weight: 400; }
-
-    .log-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .log-badge { font-size: 11px; color: var(--muted); font-family: var(--mono); }
-    .log-toggle { font-size: 12px; color: var(--accent); background: none; border: none; cursor: pointer; font-weight: 600; }
-    .log-toggle:hover { text-decoration: underline; }
-    .log-box {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 14px;
-        max-height: 400px;
-        overflow-y: auto;
-        font-family: var(--mono);
-        font-size: 11.5px;
-        line-height: 1.7;
-        color: var(--muted);
-        white-space: pre-wrap;
-        word-break: break-all;
-    }
-    .log-box .log-line { display: block; }
-    .log-box .log-line:hover { background: rgba(124,34,31,0.06); }
-    .log-line .ts { color: var(--muted); opacity: 0.6; }
-    .log-line .msg-info  { color: var(--accent); }
-    .log-line .msg-warn  { color: var(--yellow); }
-    .log-line .msg-err   { color: var(--red); }
-    .log-line .msg-ok    { color: var(--green); }
-
-    .refresh-bar { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 11px; color: var(--muted); }
-
-    /* Update banner */
-    .update-banner {
-        display: none;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 14px;
-        background: rgba(124,34,31,0.1);
-        border: 1px solid rgba(124,34,31,0.2);
-    }
-    .update-banner.visible { display: flex; }
-    .update-banner .update-text { flex: 1; font-size: 13px; color: var(--text); }
-    .update-banner .update-text strong { color: var(--accent); }
-    .update-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        background: var(--accent);
-        color: #fff;
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 12px;
-        padding: 6px 14px;
-        border-radius: 6px;
-        white-space: nowrap;
-    }
-    .update-btn:hover { opacity: 0.9; }
-
-    @media (max-width: 480px) {
-        body { padding: 14px; }
-        .field-grid { grid-template-columns: 1fr; }
-        .info-grid  { grid-template-columns: 1fr; }
-    }
+  #pubkey-box { margin-top: 10px; }
+  #pubkey-value { flex: 1; align-self: center; overflow-wrap: anywhere; }
+  #clear-key, #clear-psk { margin-top: 10px; }
+  @media (max-width: 860px) { #status-time { display: none; } }
 </style>
 </head>
 <body>
+  <header>
+    <span class="app">WireGuard VPN</span>
+    <span id="status-banner" class="state connecting" role="status"><span class="dot"></span><span id="status-text" class="text">Checking...</span><span id="status-time"></span></span>
+    <button id="theme" type="button" title="Light or dark" aria-label="Light or dark"></button>
+  </header>
+  <nav>
+    <a href="#connection" data-icon="connection">Connection</a>
+    <a href="#settings" data-icon="settings">Settings</a>
+    <a href="#log" data-icon="log">Log</a>
+    <a href="https://github.com/Mo3he/Axis_Cam_WireGuard" class="source" data-icon="source" target="_blank" rel="noopener">Source and licenses</a>
+  </nav>
 
-<div class="header">
-    <div class="header-left">
-        <h1>WireGuard VPN</h1>
+  <main class="page">
+  <section class="view" data-view="connection">
+    <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
+    <div class="card" id="info-card" style="display:none">
+      <dl class="facts">
+        <div><dt>WireGuard IP</dt><dd id="d-clientip">-</dd></div>
+        <div><dt>Endpoint</dt><dd id="d-endpoint">-</dd></div>
+        <div><dt>HTTP / HTTPS Proxy<small>Set in System → Network → Global proxies and System → MQTT</small></dt><dd id="d-http">-</dd></div>
+        <div><dt>SOCKS5 Proxy<small>For third-party ACAP apps that support SOCKS5</small></dt><dd id="d-socks">-</dd></div>
+      </dl>
     </div>
-    <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
-        <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-        </svg>
-        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-    </button>
-</div>
+    <div class="card empty" id="info-none">The addresses show here when the tunnel is connected. The <a href="#log">log</a> shows what the app is doing.</div>
+  </section>
 
-<!-- Configuration -->
-<div class="card">
-    <div class="card-title">Configuration</div>
-    <div class="field-grid full">
-        <div class="field">
-            <label>Private Key</label>
-            <div class="input-wrap">
-                <input type="password" id="f-privatekey" placeholder="Base64 private key" autocomplete="off" spellcheck="false"/>
-                <button class="show-btn" id="show-key" type="button">show</button>
-            </div>
-            <div class="pubkey-box" id="pubkey-box">
-                <div class="pubkey-label">Camera Public Key <span style="font-weight:400;opacity:0.7">(give this to your server)</span></div>
-                <div class="pubkey-value" id="pubkey-value"></div>
-                <button class="copy-btn" id="copy-pubkey" type="button">copy</button>
-            </div>
-        </div>
+  <section class="view" data-view="settings" hidden>
+    <div class="title"><h1>Settings</h1><span class="sub">The camera as a WireGuard client</span></div>
+    <div class="toolbar sticky">
+      <button class="primary" id="save-btn">Save</button>
+      <button id="gen-btn" type="button">Generate Keys</button>
+      <label class="btn">Import .conf<input type="file" id="conf-file" accept=".conf"></label>
+      <div class="msg" id="cfg-msg" role="status"></div>
     </div>
-    <div class="field-grid">
-        <div class="field">
-            <label>Client IP / Address</label>
-            <input type="text" id="f-clientip" placeholder="10.0.0.2/24" autocomplete="off" spellcheck="false"/>
-        </div>
-        <div class="field">
-            <label>Listen Port</label>
-            <input type="text" id="f-listenport" placeholder="51820" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="field-grid full">
-        <div class="field">
-            <label>Peer Public Key</label>
-            <input type="text" id="f-peerpubkey" placeholder="Base64 server public key" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="field-grid full">
-        <div class="field">
-            <label>Endpoint</label>
-            <input type="text" id="f-endpoint" placeholder="vpn.example.com:51820" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="field-grid full">
-        <div class="field">
-            <label>Allowed IPs</label>
-            <input type="text" id="f-allowedips" placeholder="0.0.0.0/0" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="field-grid">
-        <div class="field">
-            <label>HTTP Proxy Port <span style="font-weight:400;opacity:0.7">(global proxy &amp; MQTT)</span></label>
-            <input type="text" id="f-httpproxyport" placeholder="8080" autocomplete="off" spellcheck="false"/>
-        </div>
-        <div class="field">
-            <label>Outbound SOCKS5 Port <span style="font-weight:400;opacity:0.7">(for ACAP apps)</span></label>
-            <input type="text" id="f-socks5port" placeholder="1080" autocomplete="off" spellcheck="false"/>
-        </div>
-        <div class="field">
-            <label>Forwarded Ports <span style="font-weight:400;opacity:0.7">(reachable over WireGuard)</span></label>
-            <input type="text" id="f-forwardports" placeholder="80,443,554" autocomplete="off" spellcheck="false"/>
-        </div>
-        <div class="field">
-            <label>MTU <span style="font-weight:400;opacity:0.7">(lower for cellular, e.g. 1320)</span></label>
-            <input type="text" id="f-mtu" placeholder="1420" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="field-grid full">
-        <div class="field">
-            <label>Local Forwards <span style="font-weight:400;opacity:0.7">(camera to tunnel, e.g. syslog: proto:localport:host:port, comma-separated)</span></label>
-            <input type="text" id="f-localforwards" placeholder="udp:5514:10.0.0.1:514" autocomplete="off" spellcheck="false"/>
-        </div>
-    </div>
-    <div class="btn-row" style="margin-top:14px;">
-        <button class="btn" id="save-btn">Save</button>
-        <button class="btn btn-secondary" id="gen-btn" type="button">Generate Keys</button>
-        <label class="btn btn-secondary" style="cursor:pointer;">
-            Import .conf
-            <input type="file" id="conf-file" accept=".conf" style="display:none;"/>
-        </label>
-    </div>
-    <div class="cfg-msg" id="cfg-msg"></div>
-</div>
 
-<!-- Status -->
-<div id="status-banner" class="status-banner connecting">
-    <span class="dot"></span>
-    <span id="status-text" class="status-text">Checking...</span>
-    <span id="status-time" class="status-time"></span>
-</div>
-
-<!-- Update available -->
-<div id="update-banner" class="update-banner">
-    <div class="update-text">Update available: <strong id="update-version"></strong></div>
-    <a id="update-link" class="update-btn" href="https://github.com/Mo3he/Axis_Cam_WireGuard/releases/latest" target="_blank" rel="noopener">
-        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download
-    </a>
-</div>
-
-<!-- Connection Details (shown when connected) -->
-<div class="card" id="info-card" style="display:none;">
-    <div class="card-title">Connection Details</div>
-    <div class="info-grid">
-        <div class="info-item">
-            <div class="info-label">WireGuard IP</div>
-            <div class="info-value" id="d-clientip">-</div>
+    <div class="card">
+      <h2>This camera</h2>
+      <div class="row">
+        <label for="f-privatekey">Private Key</label>
+        <div class="help">The camera's own key. It is never shown again after saving.</div>
+        <div class="field">
+          <div class="with-button">
+            <input type="password" id="f-privatekey" placeholder="Base64 private key" autocomplete="off" spellcheck="false">
+            <button id="show-key" type="button">Show</button>
+          </div>
+          <div id="pubkey-box" style="display:none">
+            <div class="help">Camera Public Key (give this to your server)</div>
+            <div class="with-button"><span class="mono" id="pubkey-value"></span><button id="copy-pubkey" type="button">Copy</button></div>
+          </div>
+          <button class="danger" id="clear-key" type="button" style="display:none">Remove saved key</button>
         </div>
-        <div class="info-item">
-            <div class="info-label">Endpoint</div>
-            <div class="info-value" id="d-endpoint">-</div>
-        </div>
-        <div class="info-item">
-            <div class="info-label">HTTP / HTTPS Proxy</div>
-            <div class="info-value" id="d-http">—</div>
-            <div class="info-label" style="margin-top:6px;font-size:10px;">Set in System → Network → Global proxies &amp; System → MQTT</div>
-        </div>
-        <div class="info-item">
-            <div class="info-label">SOCKS5 Proxy (ACAP apps)</div>
-            <div class="info-value" id="d-socks">—</div>
-            <div class="info-label" style="margin-top:6px;font-size:10px;">For third-party ACAP apps that support SOCKS5</div>
-        </div>
+      </div>
+      <div class="row">
+        <label for="f-clientip">Client IP / Address</label>
+        <div class="help">The camera's address in the tunnel, as the server gave it.</div>
+        <div class="field"><input type="text" id="f-clientip" placeholder="10.0.0.2/24" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-listenport">Listen Port</label>
+        <div class="help">The UDP port WireGuard uses on the camera.</div>
+        <div class="field"><input type="text" id="f-listenport" placeholder="51820" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-mtu">MTU</label>
+        <div class="help">Lower for cellular, e.g. 1320.</div>
+        <div class="field"><input type="text" id="f-mtu" placeholder="1420" autocomplete="off" spellcheck="false"></div>
+      </div>
     </div>
-</div>
 
-<!-- Logs -->
-<div class="card">
-    <div class="log-controls">
-        <div class="card-title" style="margin-bottom:0;">Service Log</div>
-        <div style="display:flex;gap:10px;align-items:center;">
-            <span id="log-count" class="log-badge"></span>
-            <button class="log-toggle" id="log-scroll-btn">Scroll to bottom</button>
+    <div class="card">
+      <h2>Server</h2>
+      <div class="row">
+        <label for="f-endpoint">Endpoint</label>
+        <div class="help">The server's address and port.</div>
+        <div class="field"><input type="text" id="f-endpoint" placeholder="vpn.example.com:51820" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-peerpubkey">Peer Public Key</label>
+        <div class="help">The server's public key.</div>
+        <div class="field"><input type="text" id="f-peerpubkey" placeholder="Base64 server public key" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-presharedkey">Preshared Key</label>
+        <div class="help">Optional, must match the server.</div>
+        <div class="field">
+          <div class="with-button">
+            <input type="password" id="f-presharedkey" placeholder="Base64 preshared key" autocomplete="off" spellcheck="false">
+            <button id="show-psk" type="button">Show</button>
+          </div>
+          <button class="danger" id="clear-psk" type="button" style="display:none">Remove saved preshared key</button>
         </div>
+      </div>
+      <div class="row">
+        <label for="f-allowedips">Allowed IPs</label>
+        <div class="help">The addresses that are reached through the tunnel.</div>
+        <div class="field"><input type="text" id="f-allowedips" placeholder="0.0.0.0/0" autocomplete="off" spellcheck="false"></div>
+      </div>
     </div>
-    <div class="log-box" id="log-box">Loading logs...</div>
-</div>
 
-<div class="refresh-bar">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 4 23 10 17 10"/>
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-    </svg>
-    <span>Auto-refresh every 5s</span>
-    <span style="opacity:0.4;">·</span>
-    <button class="log-toggle" id="check-update-btn">Check for Updates</button>
-</div>
+    <div class="card">
+      <h2>Ports</h2>
+      <div class="row">
+        <label for="f-forwardports">Forwarded Ports</label>
+        <div class="help">The camera's ports that are reachable over WireGuard.</div>
+        <div class="field"><input type="text" id="f-forwardports" placeholder="80,443,554" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-httpproxyport">HTTP Proxy Port</label>
+        <div class="help">For the camera's global proxy and MQTT.</div>
+        <div class="field"><input type="text" id="f-httpproxyport" placeholder="8080" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-socks5port">Outbound SOCKS5 Port</label>
+        <div class="help">For ACAP apps.</div>
+        <div class="field"><input type="text" id="f-socks5port" placeholder="1080" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="row">
+        <label for="f-localforwards">Local Forwards</label>
+        <div class="help">Camera to tunnel, e.g. syslog: proto:localport:host:port, comma-separated.</div>
+        <div class="field"><input type="text" id="f-localforwards" placeholder="udp:5514:10.0.0.1:514" autocomplete="off" spellcheck="false"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" data-view="log" hidden>
+    <div class="title"><h1>Log</h1><span class="sub" id="log-count"></span></div>
+    <div class="toolbar"><button id="log-scroll-btn" type="button">Scroll to bottom</button></div>
+    <div class="log-box" id="log-box" tabindex="0">Loading logs...</div>
+  </section>
+  </main>
 
 <script>
 // TweetNaCl.js v1.0.3 | https://github.com/dchest/tweetnacl-js | public domain
@@ -452,32 +160,6 @@
     var logBox   = document.getElementById('log-box');
     var autoScroll = true;
 
-    // ── Theme ──────────────────────────────────────────────────────────────
-    var toggle = document.getElementById('themeToggle');
-    var sun    = document.getElementById('iconSun');
-    var moon   = document.getElementById('iconMoon');
-    var root   = document.documentElement;
-
-    function applyTheme(t) {
-        if (t === 'light') {
-            root.setAttribute('data-theme', 'light');
-            sun.style.display = 'none';
-            moon.style.display = 'block';
-        } else {
-            root.removeAttribute('data-theme');
-            sun.style.display = 'block';
-            moon.style.display = 'none';
-        }
-    }
-    var stored = localStorage.getItem('wg-acap-theme');
-    if (stored) applyTheme(stored);
-    else if (window.matchMedia('(prefers-color-scheme: light)').matches) applyTheme('light');
-    toggle.addEventListener('click', function() {
-        var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        localStorage.setItem('wg-acap-theme', next);
-        applyTheme(next);
-    });
-
     // ── Log scroll ─────────────────────────────────────────────────────────
     document.getElementById('log-scroll-btn').addEventListener('click', function() {
         logBox.scrollTop = logBox.scrollHeight;
@@ -486,19 +168,23 @@
     logBox.addEventListener('scroll', function() {
         autoScroll = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 40;
     });
-
-    // ── Private key visibility toggle ──────────────────────────────────────
-    var keyInput  = document.getElementById('f-privatekey');
-    var showBtn   = document.getElementById('show-key');
-    showBtn.addEventListener('click', function() {
-        if (keyInput.type === 'password') {
-            keyInput.type = 'text';
-            showBtn.textContent = 'hide';
-        } else {
-            keyInput.type = 'password';
-            showBtn.textContent = 'show';
-        }
+    // A hidden box cannot scroll: go to the newest line when the log is opened.
+    document.querySelector('[data-view="log"]').addEventListener('viewshown', function() {
+        logBox.scrollTop = logBox.scrollHeight;
+        autoScroll = true;
     });
+
+    // ── Key visibility toggles ─────────────────────────────────────────────
+    var showBtn = document.getElementById('show-key');
+    function addShowToggle(btn, input) {
+        btn.addEventListener('click', function() {
+            var hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            btn.textContent = hidden ? 'Hide' : 'Show';
+        });
+    }
+    addShowToggle(showBtn, document.getElementById('f-privatekey'));
+    addShowToggle(document.getElementById('show-psk'), document.getElementById('f-presharedkey'));
 
     // ── Key pair generation (TweetNaCl.js, X25519 / Curve25519) ────────────
     function rawToB64(bytes) {
@@ -510,9 +196,64 @@
         document.getElementById('pubkey-box').style.display = 'block';
     }
 
+    // The camera never sends its keys back; it reports the public key.
+    var storedPubkey = '';
+    // null: unknown, the ACAP 3 build has no settings API that tells.
+    var pskSaved = null;
+
+    // Standard base64 of 32 bytes.
+    function isWgKey(text) { return /^[A-Za-z0-9+\/]{43}=$/.test(text); }
+
+    // [Interface] and the first [Peer] of a WireGuard .conf file, names in lower case.
+    function parseConf(txt) {
+        var conf = { interface: {}, peer: {}, peers: 0 }, section = null;
+        txt.split(/\r?\n/).forEach(function(line) {
+            line = line.replace(/#.*/, '').trim();
+            var head = line.match(/^\[(\w+)\]$/);
+            if (head) {
+                var name = head[1].toLowerCase();
+                if (name === 'peer') conf.peers++;
+                section = name === 'interface' ? conf.interface
+                    : name === 'peer' && conf.peers === 1 ? conf.peer : null;
+                return;
+            }
+            var eq = line.indexOf('=');
+            if (!section || eq < 1) return;
+            var key = line.slice(0, eq).trim().toLowerCase();
+            if (!(key in section)) section[key] = line.slice(eq + 1).trim();
+        });
+        return conf;
+    }
+
+    function showPskSaved() {
+        document.getElementById('f-presharedkey').placeholder =
+            pskSaved ? 'Saved (leave blank to keep)' : 'Base64 preshared key';
+        document.getElementById('clear-psk').style.display = pskSaved === false ? 'none' : 'inline-block';
+    }
+
+    function loadStoredKey() {
+        return fetch(API_URL + '?_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(obj) {
+                if (!obj) throw new Error('no settings API');
+                storedPubkey = obj.PublicKey || '';
+                document.getElementById('f-privatekey').placeholder =
+                    obj.PrivateKeySet ? 'Saved (leave blank to keep)' : 'Base64 private key';
+                document.getElementById('clear-key').style.display = obj.PrivateKeySet ? 'inline-block' : 'none';
+                pskSaved = !!obj.PresharedKeySet;
+                showPskSaved();
+                updatePubkeyDisplay();
+            })
+            .catch(showPskSaved);
+    }
+
     function updatePubkeyDisplay() {
         var priv = document.getElementById('f-privatekey').value.trim();
-        if (!priv) { document.getElementById('pubkey-box').style.display = 'none'; return; }
+        if (!priv) {
+            if (storedPubkey) showPubkeyBox(storedPubkey);
+            else document.getElementById('pubkey-box').style.display = 'none';
+            return;
+        }
         try {
             var raw = Uint8Array.from(atob(priv), function(c) { return c.charCodeAt(0); });
             if (raw.length !== 32) { document.getElementById('pubkey-box').style.display = 'none'; return; }
@@ -527,7 +268,7 @@
         var kp = nacl.box.keyPair();
         document.getElementById('f-privatekey').value = rawToB64(kp.secretKey);
         document.getElementById('f-privatekey').type  = 'password';
-        showBtn.textContent = 'show';
+        showBtn.textContent = 'Show';
         showPubkeyBox(rawToB64(kp.publicKey));
     });
 
@@ -539,8 +280,8 @@
         if (!val) return;
         var btn = document.getElementById('copy-pubkey');
         function done() {
-            btn.textContent = 'copied!';
-            setTimeout(function() { btn.textContent = 'copy'; }, 1500);
+            btn.textContent = 'Copied';
+            setTimeout(function() { btn.textContent = 'Copy'; }, 1500);
         }
         function fallback() {
             var ta = document.createElement('textarea');
@@ -675,7 +416,7 @@
         var banner = document.getElementById('status-banner');
         var text   = document.getElementById('status-text');
         var info   = document.getElementById('info-card');
-        banner.className = 'status-banner ' + r.state;
+        banner.className = 'state ' + r.state;
         var labels = { connected: 'Connected', connecting: 'Connecting…', disconnected: 'Stopped' };
         text.textContent = labels[r.state] || r.state;
 
@@ -691,6 +432,7 @@
         } else {
             info.style.display = 'none';
         }
+        document.getElementById('info-none').hidden = info.style.display !== 'none';
 
         var now = new Date();
         document.getElementById('status-time').textContent =
@@ -704,9 +446,11 @@
     var API_URL = 'api/settings';
 
     function applyConfig(get) {
-        document.getElementById('f-privatekey').value  = get('PrivateKey');
+        document.getElementById('f-privatekey').value  = '';
+        document.getElementById('f-presharedkey').value = '';
         document.getElementById('f-listenport').value  = get('ListenPort');
         document.getElementById('f-endpoint').value    = get('Endpoint');
+        if (!get('Endpoint')) openFirst('settings');
         document.getElementById('f-peerpubkey').value  = get('PeerPublicKey');
         document.getElementById('f-allowedips').value  = get('AllowedIPs');
         document.getElementById('f-clientip').value    = get('ClientIP');
@@ -715,7 +459,7 @@
         document.getElementById('f-forwardports').value  = get('ForwardPorts') || '80,443,554';
         document.getElementById('f-mtu').value            = get('MTU') || '1420';
         document.getElementById('f-localforwards').value  = get('LocalForwards');
-        updatePubkeyDisplay();
+        loadStoredKey();
     }
 
     function loadConfig() {
@@ -747,7 +491,7 @@
 
     function setMsg(txt, cls) {
         cfgMsg.textContent = txt;
-        cfgMsg.className   = 'cfg-msg ' + (cls || '');
+        cfgMsg.className   = 'msg ' + (cls || '');
     }
 
     var fastPollTimer = null;
@@ -760,22 +504,8 @@
         }, 1000);
     }
 
-    saveBtn.addEventListener('click', function() {
-        saveBtn.disabled = true;
-        setMsg('Saving…');
-        var vals = {
-            PrivateKey:         document.getElementById('f-privatekey').value.trim(),
-            ListenPort:         document.getElementById('f-listenport').value.trim(),
-            Endpoint:           document.getElementById('f-endpoint').value.trim(),
-            PeerPublicKey:      document.getElementById('f-peerpubkey').value.trim(),
-            AllowedIPs:         document.getElementById('f-allowedips').value.trim(),
-            ClientIP:           document.getElementById('f-clientip').value.trim(),
-            HTTPProxyPort:      document.getElementById('f-httpproxyport').value.trim() || '8080',
-            OutboundSOCKS5Port: document.getElementById('f-socks5port').value.trim() || '1080',
-            ForwardPorts:       document.getElementById('f-forwardports').value.trim() || '80,443,554',
-            MTU:                document.getElementById('f-mtu').value.trim() || '1420',
-            LocalForwards:      document.getElementById('f-localforwards').value.trim()
-        };
+    // param.cgi, else the app endpoint (devices without param.cgi).
+    function postSettings(vals) {
         var cgiBody = ['action=update'].concat(Object.keys(vals).map(function(k) {
             return 'root.' + APP + '.' + k + '=' + encodeURIComponent(vals[k]);
         })).join('&');
@@ -783,7 +513,7 @@
             return k + '=' + encodeURIComponent(vals[k]);
         }).join('&');
 
-        fetch(PARAM_URL, {
+        return fetch(PARAM_URL, {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -792,17 +522,91 @@
         .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
         .then(function(txt) { if (!/^OK/.test(txt.trim())) throw txt.trim(); return 'OK'; })
         .catch(function() {
-            // param.cgi unavailable or rejected: use the app settings endpoint.
             return fetch(API_URL, {
                 method: 'POST',
                 credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-WireGuard-Action': 'save' },
                 body: apiBody
             })
-            .then(function(r) { return r.ok ? r.text() : Promise.reject(); })
+            .then(function(r) {
+                if (r.ok) return r.text();
+                // 400 and 500 from the app say what was not saved.
+                return r.text().then(function(txt) { throw r.status === 400 || r.status === 500 ? txt : ''; });
+            })
             .then(function(txt) { return /OK/.test(txt) ? 'OK' : Promise.reject(); });
+        });
+    }
+
+    var clearBtn = document.getElementById('clear-key');
+    clearBtn.addEventListener('click', function() {
+        if (!confirm('Remove the saved private key? The tunnel stops until a new key is saved.')) return;
+        clearBtn.disabled = true;
+        setMsg('Removing key…');
+        postSettings({ PrivateKey: '' })
+        .then(function() {
+            setMsg('Key removed', 'ok');
+            storedPubkey = '';
+            document.getElementById('f-privatekey').value = '';
+            updatePubkeyDisplay();
+            startFastPoll();
+            setTimeout(loadStoredKey, 3000);
         })
-        .then(function() { setMsg('Saved — reconnecting…', 'ok'); startFastPoll(); })
+        .catch(function(e) { setMsg('Request failed: ' + (e || 'remove failed'), 'err'); })
+        .finally(function() { clearBtn.disabled = false; });
+    });
+
+    var clearPskBtn = document.getElementById('clear-psk');
+    clearPskBtn.addEventListener('click', function() {
+        if (!confirm('Remove the saved preshared key? The tunnel only works if the server does not use one for this camera.')) return;
+        clearPskBtn.disabled = true;
+        setMsg('Removing preshared key…');
+        postSettings({ PresharedKey: '' })
+        .then(function() {
+            setMsg('Preshared key removed', 'ok');
+            document.getElementById('f-presharedkey').value = '';
+            startFastPoll();
+            setTimeout(loadStoredKey, 3000);
+        })
+        .catch(function(e) { setMsg('Request failed: ' + (e || 'remove failed'), 'err'); })
+        .finally(function() { clearPskBtn.disabled = false; });
+    });
+
+    saveBtn.addEventListener('click', function() {
+        var newPsk = document.getElementById('f-presharedkey').value.trim();
+        if (newPsk && !isWgKey(newPsk)) {
+            setMsg('Not saved: the preshared key must be 44 characters of base64, ending in "=".', 'err');
+            return;
+        }
+        saveBtn.disabled = true;
+        setMsg('Saving…');
+        var vals = {
+            PrivateKey:         document.getElementById('f-privatekey').value.trim(),
+            ListenPort:         document.getElementById('f-listenport').value.trim(),
+            Endpoint:           document.getElementById('f-endpoint').value.trim(),
+            PeerPublicKey:      document.getElementById('f-peerpubkey').value.trim(),
+            PresharedKey:       document.getElementById('f-presharedkey').value.trim(),
+            AllowedIPs:         document.getElementById('f-allowedips').value.trim(),
+            ClientIP:           document.getElementById('f-clientip').value.trim(),
+            HTTPProxyPort:      document.getElementById('f-httpproxyport').value.trim() || '8080',
+            OutboundSOCKS5Port: document.getElementById('f-socks5port').value.trim() || '1080',
+            ForwardPorts:       document.getElementById('f-forwardports').value.trim() || '80,443,554',
+            MTU:                document.getElementById('f-mtu').value.trim() || '1420',
+            LocalForwards:      document.getElementById('f-localforwards').value.trim()
+        };
+        // A blank key field keeps the saved key.
+        if (!vals.PrivateKey) delete vals.PrivateKey;
+        if (!vals.PresharedKey) delete vals.PresharedKey;
+
+        postSettings(vals)
+        .then(function() {
+            setMsg('Saved — reconnecting…', 'ok');
+            startFastPoll();
+            if (vals.PrivateKey || vals.PresharedKey) {
+                document.getElementById('f-privatekey').value = '';
+                document.getElementById('f-presharedkey').value = '';
+                setTimeout(loadStoredKey, 3000);
+            }
+        })
         .catch(function(e) { setMsg('Request failed: ' + (e || 'save failed'), 'err'); })
         .finally(function() { saveBtn.disabled = false; });
     });
@@ -814,27 +618,31 @@
         var reader = new FileReader();
         reader.onload = function(ev) {
             var txt = ev.target.result;
-            function confVal(key) {
-                var m = txt.match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)', 'im'));
-                return m ? m[1].trim() : '';
-            }
-            var pk = confVal('PrivateKey');
-            var addr = confVal('Address');
-            var lp   = confVal('ListenPort');
-            var pub  = confVal('PublicKey');
-            var ep   = confVal('Endpoint');
-            var aip  = confVal('AllowedIPs');
-            var mtu  = confVal('MTU');
+            var conf = parseConf(txt);
+            var pk   = conf.interface.privatekey;
+            var addr = conf.interface.address;
+            var lp   = conf.interface.listenport;
+            var mtu  = conf.interface.mtu;
+            var pub  = conf.peer.publickey;
+            var psk  = conf.peer.presharedkey || '';
+            var ep   = conf.peer.endpoint;
+            var aip  = conf.peer.allowedips;
 
             if (pk)   document.getElementById('f-privatekey').value  = pk;
             if (addr) document.getElementById('f-clientip').value    = addr;
             if (lp)   document.getElementById('f-listenport').value  = lp;
             if (pub)  document.getElementById('f-peerpubkey').value  = pub;
+            document.getElementById('f-presharedkey').value = psk;
             if (ep)   document.getElementById('f-endpoint').value    = ep;
             if (aip)  document.getElementById('f-allowedips').value  = aip;
             if (mtu)  document.getElementById('f-mtu').value         = mtu;
 
-            setMsg('Config imported from ' + file.name + ' — click Save to apply.', 'ok');
+            // A blank field keeps a saved preshared key, which breaks the tunnel if the server uses none.
+            var note = '';
+            if (conf.peers > 1) note += ' The file has ' + conf.peers + ' peers: only the first one is used.';
+            if (!psk && pskSaved) note += ' The file has no preshared key: remove the saved one too.';
+            if (!psk && pskSaved === null) note += ' The file has no preshared key: if one was saved before, remove it too.';
+            setMsg('Config imported from ' + file.name + '. Click Save to apply.' + note, 'ok');
         };
         reader.readAsText(file);
         e.target.value = '';
@@ -853,47 +661,9 @@
         });
     }
 
-    function checkForUpdate(manual) {
-        var btn = document.getElementById('check-update-btn');
-        if (manual && btn) btn.textContent = 'Checking...';
-        fetch('https://api.github.com/repos/Mo3he/Axis_Cam_WireGuard/releases/latest')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                var tag = (data.tag_name || '').replace(/^v/, '');
-                if (!tag) return;
-                if (compareVersions(tag, '1.2.21' /* acap:installed-version */) > 0) {
-                    document.getElementById('update-version').textContent = 'v' + tag;
-                    document.getElementById('update-banner').classList.add('visible');
-                    if (btn) btn.textContent = 'Update Available';
-                } else {
-                    if (manual && btn) btn.textContent = 'Up to date';
-                    setTimeout(function() { if (btn) btn.textContent = 'Check for Updates'; }, 3000);
-                }
-            })
-            .catch(function() {
-                if (manual && btn) btn.textContent = 'Check failed';
-                setTimeout(function() { if (btn) btn.textContent = 'Check for Updates'; }, 3000);
-            });
-    }
-
-    document.getElementById('check-update-btn').addEventListener('click', function() {
-        checkForUpdate(true);
-    });
-
-    function compareVersions(a, b) {
-        var pa = a.split('.').map(Number);
-        var pb = b.split('.').map(Number);
-        for (var i = 0; i < 3; i++) {
-            if ((pa[i] || 0) > (pb[i] || 0)) return 1;
-            if ((pa[i] || 0) < (pb[i] || 0)) return -1;
-        }
-        return 0;
-    }
-
     loadConfig();
     refresh();
     setInterval(refresh, 5000);
-    checkForUpdate(false);
 })();
 </script>
 </body>

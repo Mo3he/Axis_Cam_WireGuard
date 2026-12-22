@@ -158,9 +158,6 @@
     window.__previewRequests.push({ method: method.toUpperCase(), url: url.href });
 
     if (url.origin !== window.location.origin) {
-      if (url.hostname === "api.github.com" && /\/repos\/Mo3he\/Axis_Cam_(WireGuard|ZeroTier)\/releases\/latest$/.test(path)) {
-        return Promise.resolve(json({ tag_name: app === "wireguard" ? "v1.2.21" : "v1.16.18", assets: [] }));
-      }
       window.__previewBlockedExternal.push(url.href);
       return Promise.resolve(response("External requests are disabled in this offline preview.", "text/plain", 451));
     }
@@ -255,10 +252,10 @@
   }, true);
 
   window.addEventListener("DOMContentLoaded", function () {
-    const notice = document.createElement("aside");
-    notice.textContent = "Offline preview · sample data only · settings and service actions do not affect a camera.";
+    const notice = document.createElement("div");
+    notice.textContent = "Offline preview with sample data. Settings and actions here do not affect a camera.";
     notice.setAttribute("role", "note");
-    notice.style.cssText = "position:sticky;top:0;z-index:9999;margin:0 auto 14px;padding:8px 12px;border:1px solid #d59b36;border-radius:6px;background:#fff6e0;color:#583b00;font:12px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center";
-    document.body.prepend(notice);
+    notice.className = "notice";
+    document.querySelector("main").prepend(notice);
   });
 })();
