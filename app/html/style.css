@@ -182,8 +182,8 @@ button, .btn {
   cursor: pointer;
 }
 button:hover, .btn:hover { background: color-mix(in srgb, var(--text) 7%, var(--surface)); }
-button.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
-button.primary:hover { background: var(--btn-hover); }
+button.primary, .btn.primary { background: var(--btn); border-color: var(--btn); color: #fff; }
+button.primary:hover, .btn.primary:hover { background: var(--btn-hover); }
 button.danger { color: var(--danger); }
 button.link { padding: 0; border: 0; background: none; font-weight: 400; color: var(--signal); text-decoration: underline; }
 button:disabled { opacity: .5; cursor: default; }
@@ -208,6 +208,12 @@ table.rows { width: 100%; border-collapse: collapse; }
 .rows tbody tr:last-child td { border-bottom: 0; }
 .rows tbody tr:hover td { background: var(--surface2); }
 .rows td.name { font-weight: 600; }
+
+/* --- an app with nothing to choose from: <body class="single">, no menu --- */
+body.single { grid-template-columns: minmax(0, 1fr); }
+.single .page { grid-column: 1; max-width: 860px; }
+.single .source { font-size: 12.5px; }
+.single #theme { margin-left: auto; }
 
 @media (max-width: 860px) {
   body { grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--header-h) auto 1fr; }
