@@ -74,6 +74,7 @@ type Config struct {
 	ListenPort         string
 	Endpoint           string
 	PeerPubKey         string
+	PresharedKey       string
 	AllowedIPs         string
 	ClientIP           string
 	HTTPProxyPort      string
@@ -209,6 +210,8 @@ func loadConfig(path string) (*Config, error) {
 			cfg.Endpoint = val
 		case "peer_public_key":
 			cfg.PeerPubKey = val
+		case "preshared_key":
+			cfg.PresharedKey = val
 		case "allowed_ips":
 			cfg.AllowedIPs = val
 		case "client_ip":
@@ -237,6 +240,22 @@ func base64ToHex(b64 string) (string, error) {
 	return hex.EncodeToString(b), nil
 }
 
+// presharedKeyHex returns the hex form of an optional preshared key, "" for none.
+// Errors never contain the key.
+func presharedKeyHex(b64 string) (string, error) {
+	if b64 == "" {
+		return "", nil
+	}
+	b, err := base64.StdEncoding.DecodeString(b64)
+	if err != nil {
+		return "", fmt.Errorf("invalid preshared key: %w", err)
+	}
+	if len(b) != device.NoisePresharedKeySize {
+		return "", fmt.Errorf("invalid preshared key: %d bytes, want %d", len(b), device.NoisePresharedKeySize)
+	}
+	return hex.EncodeToString(b), nil
+}
+
 func buildUAPI(cfg *Config) (string, error) {
 	privHex, err := base64ToHex(cfg.PrivateKey)
 	if err != nil {
@@ -247,12 +266,20 @@ func buildUAPI(cfg *Config) (string, error) {
 		return "", fmt.Errorf("invalid peer public key: %w", err)
 	}
 
+	pskHex, err := presharedKeyHex(cfg.PresharedKey)
+	if err != nil {
+		return "", err
+	}
+
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "private_key=%s\n", privHex)
 	if cfg.ListenPort != "" {
 		fmt.Fprintf(&sb, "listen_port=%s\n", cfg.ListenPort)
 	}
 	fmt.Fprintf(&sb, "public_key=%s\n", peerHex)
+	if pskHex != "" {
+		fmt.Fprintf(&sb, "preshared_key=%s\n", pskHex)
+	}
 	for _, cidr := range strings.Split(cfg.AllowedIPs, ",") {
 		cidr = strings.TrimSpace(cidr)
 		if cidr != "" {

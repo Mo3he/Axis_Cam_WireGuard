@@ -14,6 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   The camera's own API can still be misused this way, which Axis
   [can't change](https://www.axis.com/files/faq/Advisory_Cross-Site_Request_Forgery.pdf):
   don't open other websites while logged in as an administrator.
+- New **Preshared Key** setting for servers that use one for this camera. It is empty by default, hidden after saving like the private key, and read from an imported `.conf` file. A key that is not 44 characters of base64 is refused.
+- Importing a `.conf` file with several peers now takes all values from the first one and says so, and an empty line such as `Endpoint =` no longer takes the next line as its value.
+- The app's settings API now answers with an error when a setting could not be saved, instead of `OK`.
 - Stopping the VPN process now signals its whole process group (the child is started with setpgid, the bridge uses kill(-pid)), so helper processes are not left running after a stop or restart, as in the OpenVPN and OpenConnect apps.
 - The config file with the private key is now created owner-only (0600) from the start, instead of being tightened after it is written. A file left by an older build is tightened on the next write.
 - Declared minimum AXIS OS (`compatibleOsVersions`) lowered from 12.10.68 to 11.11, the oldest AXIS OS the app is device-tested on. AXIS OS before 12.10 ignores the field; on 10.x the settings page cannot reach the app (reverse proxies need 11.8 or later).
