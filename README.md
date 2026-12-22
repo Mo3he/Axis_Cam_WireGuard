@@ -105,6 +105,10 @@ install via the camera's web interface under **Apps -> Add app**.
 | ACAP 4 (OS 11.11 – 13) | armv7hf | `signed_WireGuard_VPN_<version>_armv7hf.eap` |
 | ACAP 3 (OS 9.x – 10.x) | armv7hf | `WireGuard_VPN_<version>_armv7hf_acap3.eap` |
 
+The settings page tells when there is a newer version. For that, the browser that
+shows the page (not the camera) asks GitHub for the newest release, at most once a day
+and when you press *Check for updates*.
+
 ## Configuration
 
 Open the app's settings page in the camera web UI and fill in:

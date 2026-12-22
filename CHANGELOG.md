@@ -27,6 +27,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   menu on the left (Connection, Settings, Log), the state of the tunnel always
   at the top, and a layout for phones. An app that is not set up yet opens on
   Settings. All settings and functions are the same.
+- Update check: it compares versions like 1.2.3-1 and 1.2.3-2 correctly, takes the
+  installed version from the camera, asks GitHub at most once a day, and a version
+  can be dismissed.
+- The menu can be reduced to its icons, with the button at the left of the header.
 
 ## 1.2.21 - 2026-11-29
 

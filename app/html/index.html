@@ -6,12 +6,12 @@
 <title>WireGuard VPN</title>
 <link rel="stylesheet" href="style.css">
 <script src="page.js"></script>
+<script src="menu.js"></script>
+<script src="update.js" data-repo="Mo3he/Axis_Cam_WireGuard" data-version="1.2.21"></script>
 <style>
   #pubkey-box { margin-top: 10px; }
   #pubkey-value { flex: 1; align-self: center; overflow-wrap: anywhere; }
   #clear-key, #clear-psk { margin-top: 10px; }
-  .update-banner { display: none; }
-  .update-banner.visible { display: block; }
   @media (max-width: 860px) { #status-time { display: none; } }
 </style>
 </head>
@@ -29,14 +29,8 @@
   </nav>
 
   <main class="page">
-  <div id="update-banner" class="notice update-banner">
-    Update available: <strong id="update-version"></strong>
-    <a id="update-link" href="https://github.com/Mo3he/Axis_Cam_WireGuard/releases/latest" target="_blank" rel="noopener">Download</a>
-  </div>
-
   <section class="view" data-view="connection">
     <div class="title"><h1>Connection</h1><span class="sub">Refreshed every 5 seconds</span></div>
-    <div class="toolbar"><button id="check-update-btn" type="button">Check for Updates</button></div>
     <div class="card" id="info-card" style="display:none">
       <dl class="facts">
         <div><dt>WireGuard IP</dt><dd id="d-clientip">-</dd></div>
@@ -666,47 +660,9 @@
         });
     }
 
-    function checkForUpdate(manual) {
-        var btn = document.getElementById('check-update-btn');
-        if (manual && btn) btn.textContent = 'Checking...';
-        fetch('https://api.github.com/repos/Mo3he/Axis_Cam_WireGuard/releases/latest')
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                var tag = (data.tag_name || '').replace(/^v/, '');
-                if (!tag) return;
-                if (compareVersions(tag, '1.2.21' /* acap:installed-version */) > 0) {
-                    document.getElementById('update-version').textContent = 'v' + tag;
-                    document.getElementById('update-banner').classList.add('visible');
-                    if (btn) btn.textContent = 'Update Available';
-                } else {
-                    if (manual && btn) btn.textContent = 'Up to date';
-                    setTimeout(function() { if (btn) btn.textContent = 'Check for Updates'; }, 3000);
-                }
-            })
-            .catch(function() {
-                if (manual && btn) btn.textContent = 'Check failed';
-                setTimeout(function() { if (btn) btn.textContent = 'Check for Updates'; }, 3000);
-            });
-    }
-
-    document.getElementById('check-update-btn').addEventListener('click', function() {
-        checkForUpdate(true);
-    });
-
-    function compareVersions(a, b) {
-        var pa = a.split('.').map(Number);
-        var pb = b.split('.').map(Number);
-        for (var i = 0; i < 3; i++) {
-            if ((pa[i] || 0) > (pb[i] || 0)) return 1;
-            if ((pa[i] || 0) < (pb[i] || 0)) return -1;
-        }
-        return 0;
-    }
-
     loadConfig();
     refresh();
     setInterval(refresh, 5000);
-    checkForUpdate(false);
 })();
 </script>
 </body>
