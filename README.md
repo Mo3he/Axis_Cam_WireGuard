@@ -62,10 +62,10 @@ The app runs entirely in userspace using
 > cameras that don't support ACAP 4 (typically AXIS OS 9–10).
 >
 > On the ACAP 3 build the settings page cannot show the public key of a saved
-> private key, and has no **Remove saved key** button. Copy the public key when
-> you generate or paste the key. To remove a saved key, set
-> `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`; the same
-> goes for a saved preshared key (`root.wireguardconfig.PresharedKey`).
+> private key, and has no **Remove saved key** button for it. Copy the public key
+> when you generate or paste the key. To remove a saved private key, set
+> `root.wireguardconfig.PrivateKey` to an empty value with `param.cgi`. A saved
+> preshared key has its own **Remove saved preshared key** button.
 >
 > **aarch64 cameras on AXIS OS 10.x:** no package fits. The ACAP 3 build is
 > armv7hf only, and the settings page of the ACAP 4 package needs AXIS OS 11.8
@@ -107,7 +107,8 @@ install via the camera's web interface under **Apps -> Add app**.
 
 The settings page tells when there is a newer version. For that, the browser that
 shows the page (not the camera) asks GitHub for the newest release, at most once a day
-and when you press *Check for updates*.
+and when you press *Check for updates*. GitHub then sees your browser's IP address
+and the camera's address as you typed it (`Origin`, for example `http://192.168.1.50`).
 
 ## Configuration
 
