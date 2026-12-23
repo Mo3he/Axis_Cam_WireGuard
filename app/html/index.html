@@ -230,20 +230,29 @@
         document.getElementById('clear-psk').style.display = pskSaved === false ? 'none' : 'inline-block';
     }
 
+    // Right after a start the app may not answer yet: ask again for up to a minute.
+    // Never change a form that somebody has begun to fill in.
+    var formTouched = false;
+    document.addEventListener('input', function() { formTouched = true; }, true);
+    function askApp(use, tries) {
+        return fetch(API_URL + '?_=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' })
+            .then(function(r) { return r.ok ? r.json() : Promise.reject(); })
+            .then(use, function() {
+                if ((tries || 0) < 20) setTimeout(function() { askApp(use, (tries || 0) + 1); }, 3000);
+            });
+    }
+
     function loadStoredKey() {
-        return fetch(API_URL + '?_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-            .then(function(r) { return r.ok ? r.json() : null; })
-            .then(function(obj) {
-                if (!obj) throw new Error('no settings API');
-                storedPubkey = obj.PublicKey || '';
-                document.getElementById('f-privatekey').placeholder =
-                    obj.PrivateKeySet ? 'Saved (leave blank to keep)' : 'Base64 private key';
-                document.getElementById('clear-key').style.display = obj.PrivateKeySet ? 'inline-block' : 'none';
-                pskSaved = !!obj.PresharedKeySet;
-                showPskSaved();
-                updatePubkeyDisplay();
-            })
-            .catch(showPskSaved);
+        showPskSaved();
+        return askApp(function(obj) {
+            storedPubkey = obj.PublicKey || '';
+            document.getElementById('f-privatekey').placeholder =
+                obj.PrivateKeySet ? 'Saved (leave blank to keep)' : 'Base64 private key';
+            document.getElementById('clear-key').style.display = obj.PrivateKeySet ? 'inline-block' : 'none';
+            pskSaved = !!obj.PresharedKeySet;
+            showPskSaved();
+            updatePubkeyDisplay();
+        });
     }
 
     function updatePubkeyDisplay() {
@@ -474,13 +483,9 @@
             });
         })
         .catch(function() {
-            fetch(API_URL + '?_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
-                .then(function(r) { return r.ok ? r.json() : null; })
-                .then(function(obj) {
-                    if (!obj) return;
-                    applyConfig(function(name) { return typeof obj[name] === 'string' ? obj[name] : ''; });
-                })
-                .catch(function() {});
+            askApp(function(obj) {
+                if (!formTouched) applyConfig(function(name) { return typeof obj[name] === 'string' ? obj[name] : ''; });
+            });
         });
     }
 
