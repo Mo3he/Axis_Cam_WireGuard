@@ -5,8 +5,9 @@ links to its full release notes on GitHub.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 1.2.22 - 2026-12-23
 
+- Changes to the app; still upstream v0.0.0-20261024220952-b3bc704ef0ee.
 - **Security:** another website could change the app's settings through the
   browser of somebody who was logged in to the camera. Changes now need the
   header `X-WireGuard-Action`, which other websites can't send. Scripts that change
