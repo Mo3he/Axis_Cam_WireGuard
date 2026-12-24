@@ -36,6 +36,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   could miss that and stop only after up to 90 seconds. It now stops at once.
 - Opened right after a start, the page could say that no key or password was saved. It now asks
   the app again until it answers.
+- When the **Listen Port** was already in use on the camera, for example by another VPN app, the
+  tunnel could now and then start on some other port instead. It is now always an error, and the
+  log says so: set another port then.
 - After an update, the browser fetches the page's new style and script files by itself.
   Before, it could go on using the old ones, and the page looked wrong until a forced refresh.
 

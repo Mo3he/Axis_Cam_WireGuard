@@ -352,6 +352,11 @@ func startTunnel(cfg *Config) (*tunnel, error) {
 		return nil, fmt.Errorf("create netstack TUN: %w", err)
 	}
 
+	// Take the "up" message before the WireGuard library sees it: it would open the
+	// port at the same time as dev.Up() below. When its try failed first, it forgot
+	// ListenPort, and dev.Up() got any free port instead of an error.
+	<-tun.Events()
+
 	logger := device.NewLogger(device.LogLevelError, "wireguard: ")
 	dev := device.NewDevice(tun, conn.NewStdNetBind(), logger)
 
