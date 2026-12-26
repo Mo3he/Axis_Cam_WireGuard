@@ -241,8 +241,8 @@ curl --digest -u "$USER:$PASS" \
 
 | Service | Default address | Purpose |
 |---|---|---|
-| **HTTP CONNECT proxy** | `http://127.0.0.1:<HTTPProxyPort>` | Routes outbound HTTP/HTTPS camera traffic through WireGuard |
-| **Outbound SOCKS5** | `127.0.0.1:<OutboundSOCKS5Port>` | Routes outbound TCP from camera services (e.g. MQTT) through WireGuard |
+| **HTTP CONNECT proxy** | `http://127.0.0.1:<HTTPProxyPort>` | Routes outbound HTTP/HTTPS camera traffic and the camera's MQTT client through WireGuard |
+| **Outbound SOCKS5** | `127.0.0.1:<OutboundSOCKS5Port>` | Routes outbound TCP from apps that support SOCKS5 through WireGuard |
 | **Forwarded ports** | `<wireguard-ip>:80 / 443 / 554` | Camera web UI, HTTPS and RTSP over the tunnel; change the list with **Forwarded Ports** |
 | **Inbound SOCKS5** | `<wireguard-ip>:1080` | Allows WireGuard peers to reach camera ports, except services bound to `127.0.0.1` only |
 | **Local forwards** | `127.0.0.1:<localport>` (TCP or UDP) | Relays camera services that cannot use a proxy (e.g. syslog) to a fixed host through WireGuard |
@@ -287,8 +287,10 @@ HTTP proxy:  http://127.0.0.1:<HTTPProxyPort>
 HTTPS proxy: http://127.0.0.1:<HTTPProxyPort>
 ```
 
-**ACAP apps / services using SOCKS5:** set their proxy to
-`127.0.0.1:<OutboundSOCKS5Port>`.
+**ACAP apps using SOCKS5:** set their proxy to
+`127.0.0.1:<OutboundSOCKS5Port>`. The camera's own MQTT client needs the HTTP
+proxy above; it did not connect through SOCKS5 on AXIS OS 11.11, 12.11 and
+13.0.
 
 **Remote syslog:** syslog cannot use a proxy, so relay it with a local forward.
 Add `udp:5514:<server-tunnel-ip>:514` to **Local Forwards** (or
